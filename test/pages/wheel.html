@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>Wheel driven</title>
+<style>body,html{margin:0;height:100%;overflow:hidden}#track{position:absolute;left:0;top:0}canvas{position:absolute;left:0;width:800px;height:500px}</style>
+<div id="track"><canvas width="800" height="500" style="top:2500px"></canvas></div>
+<script type="module">
+// Our own page: it never scrolls; the wheel moves its content, and the effect starts when it comes into view.
+import { effect } from './effect.js';
+const track = document.getElementById('track'), canvas = document.querySelector('canvas');
+let y = 0, started = false;
+addEventListener('wheel', (e) => {
+  y += e.deltaY;
+  track.style.transform = `translateY(${-y}px)`;
+  if (started || canvas.getBoundingClientRect().top > innerHeight) return;
+  started = true;
+  effect({ still: 0.5 }, 1, canvas);
+});
+</script>

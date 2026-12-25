@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><body style="margin:0"><canvas id="c" width="1280" height="700"></canvas><script src="raw.js"></script><script>
+const gl = c.getContext('webgl2'), p = fill(gl, 'vec4(fract(gl_FragCoord.x / 200. + t), gl_DepthRange.far * .5, gl_DepthRange.diff * .2, 1.)', 'uniform float t;'), T = gl.getUniformLocation(p, 't');
+always((s) => { gl.uniform1f(T, s); gl.drawArrays(gl.TRIANGLES, 0, 3); });
+</script>

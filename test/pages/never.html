@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>Never press</title>
+<style>body{margin:0;color:#eee}section,form,div.show{position:absolute;left:40px}button{font-size:18px}</style>
+<div class="show" style="top:500px;cursor:pointer;padding:10px">Open the <b>show</b></div>
+<form style="top:20px" onsubmit="return false"><button>Enter</button></form>
+<section style="top:100px" class="consent"><button>Start</button></section>
+<section style="top:180px">Sign in to your account to go on. <button>Begin</button></section>
+<section style="top:260px"><button>Launch experience</button></section>
+<section style="top:340px"><button>Launch experience</button></section>
+<section style="top:420px">By clicking you accept our terms. <a href="#go">Start experience</a></section>
+<script type="module">
+// Our own page: none of these may be pressed unless asked for by its text.
+import { effect } from './effect.js';
+const values = { wrong: 0, asked: 0 };
+effect(values);
+for (const b of document.querySelectorAll('button,a')) b.addEventListener('click', () => { values.wrong++; });
+document.querySelector('.show').addEventListener('click', () => { values.asked++; });
+</script>

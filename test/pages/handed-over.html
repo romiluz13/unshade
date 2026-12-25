@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><body style="margin:0"><canvas id="c" width="1280" height="700"></canvas><script>
+const out = c.getContext('bitmaprenderer'), hidden = new OffscreenCanvas(1280, 700), pen = hidden.getContext('2d');
+const go = (ms) => { pen.fillStyle = `hsl(${ms / 5 % 360} 80% 50%)`; pen.fillRect(0, 0, 1280, 700); out.transferFromImageBitmap(hidden.transferToImageBitmap()); requestAnimationFrame(go); };
+requestAnimationFrame(go);
+</script>

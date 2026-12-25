@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>Real time only</title><style>body{margin:0}</style>
+<script type="module">
+// Our own page: it draws only when the date is after the start of the recorder's own clock, which it never is on that clock.
+import { effect } from './effect.js';
+if (Date.now() > Date.UTC(2026, 0, 2)) effect({ still: 0.5 });
+else document.body.innerHTML = '<canvas width="900" height="600"></canvas>';
+</script>

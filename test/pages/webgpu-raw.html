@@ -1,0 +1,87 @@
+<!doctype html><meta charset="utf-8"><title>Raw WebGPU</title><style>body{margin:0}canvas{display:block}</style><canvas id="c"></canvas>
+<script type="module">
+// Our own page: a compute pass moves triangles, an async pipeline draws them from a render bundle.
+const canvas = document.getElementById('c');
+canvas.width = innerWidth; canvas.height = innerHeight;
+const device = await (await navigator.gpu.requestAdapter()).requestDevice();
+const context = canvas.getContext('webgpu');
+const format = navigator.gpu.getPreferredCanvasFormat();
+context.configure({ device, format });
+
+const simulate = device.createShaderModule({ code: `
+// a comment /* with /* a nested */ one */ inside
+struct Sim { time : f32, count : u32 }
+@group(0) @binding(0) var<uniform> sim : Sim;
+@group(0) @binding(1) var<storage, read_write> places : array<vec4f>;
+@compute @workgroup_size(16)
+fn main(@builtin(global_invocation_id) id : vec3u) {
+  if (id.x >= sim.count) { return; }
+  let a = f32(id.x) * 0.4 + sim.time;
+  places[id.x] = vec4f(cos(a) * 0.6, sin(a) * 0.6, 0.0, 1.0);
+}` });
+const paint = device.createShaderModule({ code: `
+struct View { tint : vec3f, size : f32, pull : vec2<f32>, turns : array<vec4f, 2> }
+@binding(0) @group(0) var<uniform> view : View;
+@group(0) @binding(1) var<storage, read> places : array<vec4f>;
+@vertex fn vs(@builtin(vertex_index) v : u32, @builtin(instance_index) i : u32) -> @builtin(position) vec4f {
+  let corner = vec2f(f32(v % 2u), f32(v / 2u)) - 0.3;
+  return vec4f(places[i].xy + view.pull + corner * view.size + view.turns[1].xy, 0.0, 1.0);
+}
+@fragment fn fs() -> @location(0) vec4f { return vec4f(view.tint, 1.0); }` });
+const back = device.createShaderModule({ code: `
+@group(0) @binding(0) var<uniform> shade : vec4f;
+@vertex fn vs(@builtin(vertex_index) v : u32) -> @builtin(position) vec4f { return vec4f(vec2f(f32((v << 1u) & 2u), f32(v & 2u)) * 2.0 - 1.0, 0.0, 1.0); }
+@fragment fn fs() -> @location(0) vec4f { return shade; }` });
+
+const step = await device.createComputePipelineAsync({ layout: 'auto', compute: { module: simulate, entryPoint: 'main' } });
+const draw = await device.createRenderPipelineAsync({ layout: 'auto', vertex: { module: paint, entryPoint: 'vs' }, fragment: { module: paint, entryPoint: 'fs', targets: [{ format }] } });
+const wipe = device.createRenderPipeline({ layout: 'auto', vertex: { module: back }, fragment: { module: back, targets: [{ format }] } });
+
+// The same program a second time, as engines often make it: one program in the report, two draws.
+const twin = device.createRenderPipeline({ layout: 'auto', vertex: { module: paint, entryPoint: 'vs' }, fragment: { module: paint, entryPoint: 'fs', targets: [{ format }] } });
+const places = device.createBuffer({ size: 32 * 16, usage: GPUBufferUsage.STORAGE });
+const uniform = (size) => device.createBuffer({ size, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+const simBuffer = uniform(16), viewBuffer = uniform(64);
+const shade = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM, mappedAtCreation: true });
+new Float32Array(shade.getMappedRange()).set([0.05, 0.05, 0.1, 1]);
+shade.unmap();
+const group = (pipeline, ...buffers) => device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: buffers.map((buffer, binding) => ({ binding, resource: { buffer } })) });
+const simGroup = group(step, simBuffer, places), drawGroup = group(draw, viewBuffer, places), wipeGroup = group(wipe, shade), twinGroup = group(twin, viewBuffer, places);
+
+const recorder = device.createRenderBundleEncoder({ colorFormats: [format] });
+recorder.setPipeline(draw);
+recorder.setBindGroup(0, drawGroup);
+recorder.draw(3, 32);
+const bundle = recorder.finish();
+
+let pull = [0, 0];
+addEventListener('mousemove', (e) => { pull = [e.clientX / innerWidth - 0.5, 0.5 - e.clientY / innerHeight]; });
+const view = new Float32Array(16);
+view.set([1, 0.5, 0.2, 0.08]);
+requestAnimationFrame(function frame(t) {
+  const sim = new ArrayBuffer(16);
+  new Float32Array(sim, 0, 1)[0] = t / 1000;
+  new Uint32Array(sim, 4, 1)[0] = 32;
+  device.queue.writeBuffer(simBuffer, 0, sim);
+  view.set(pull, 4);
+  const encoder = device.createCommandEncoder();
+  const compute = encoder.beginComputePass();
+  compute.setPipeline(step);
+  compute.setBindGroup(0, simGroup);
+  compute.dispatchWorkgroups(2);
+  compute.end();
+  const pass = encoder.beginRenderPass({ colorAttachments: [{ view: context.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store' }] });
+  pass.setPipeline(wipe);
+  pass.setBindGroup(0, wipeGroup);
+  pass.draw(3);
+  pass.executeBundles([bundle]);
+  pass.setPipeline(twin);
+  pass.setBindGroup(0, twinGroup);
+  pass.draw(3, 32);
+  pass.end();
+  // Written after the pass was encoded and before it is submitted: these are the values the card draws with.
+  device.queue.writeBuffer(viewBuffer, 0, view);
+  device.queue.submit([encoder.finish()]);
+  requestAnimationFrame(frame);
+});
+</script>

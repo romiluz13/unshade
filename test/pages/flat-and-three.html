@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><body style="margin:0"><canvas id="c" width="1280" height="600"></canvas><script>
+const x = c.getContext('2d'); const go = (ms) => { x.fillStyle = '#123'; x.fillRect(0, 0, 1280, 600); x.fillStyle = '#fa0'; for (let i = 0; i < 90; i++) x.fillRect((i * 97 + ms / 5) % 1280, (i * 53) % 600, 40, 40); requestAnimationFrame(go); }; requestAnimationFrame(go);
+</script><div id="d"></div><script type="importmap">{ "imports": { "three": "/three/build/three.module.js" } }</script><script type="module">import * as THREE from "three"; const r = new THREE.WebGLRenderer(); r.setSize(1280, 760); document.body.append(r.domElement); const s = new THREE.Scene(), k = new THREE.PerspectiveCamera(40, 1280/760, 0.1, 99); k.position.z = 9;
+r.toneMapping = THREE.ACESFilmicToneMapping; r.setSize(240, 120); d.append(r.domElement); const m = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshNormalMaterial()); s.add(m);
+r.setAnimationLoop((t) => { m.rotation.y = t / 500; r.render(s, k); });
+</script>

@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><title>Hidden work</title><style>body{margin:0}</style><canvas id="c" width="1280" height="800"></canvas>
+<script>
+// Loads things in ways that are not downloads, one after another, for an uneven length of real time.
+const gl = document.getElementById('c').getContext('webgl2');
+const big = document.createElement('canvas'); big.width = big.height = 2500 + crypto.getRandomValues(new Uint8Array(1))[0] * 6;
+const x = big.getContext('2d'); for (let i = 0; i < 400; i++) { x.fillStyle = `hsl(${i * 7} 70% 50%)`; x.fillRect((i * 97) % big.width, (i * 61) % big.height, 300, 300); }
+const tick = () => new Promise((ok) => setTimeout(ok, 50));
+(async () => {
+  let frames = 0; const count = () => { frames++; requestAnimationFrame(count); }; count();
+  for (let i = 0; i < 3; i++) {
+    const blob = await new Promise((ok) => big.toBlob(ok));
+    await createImageBitmap(blob); await tick();
+    const img = new Image(); const done = new Promise((ok) => { img.onload = ok; }); img.src = URL.createObjectURL(blob); await done; await img.decode(); await tick();
+  }
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, `#version 300 es\nprecision highp float;\n${s}`); gl.compileShader(o); return o; };
+  const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, 'void main(){vec2 a=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(a*2.-1.,0.,1.);}')); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, 'uniform float loadedAt; uniform float beat; out vec4 o; void main(){o=vec4(fract(loadedAt),beat,.4,1.);}'));
+  const ext = gl.getExtension('KHR_parallel_shader_compile'); gl.linkProgram(p);
+  while (ext && !gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR)) await new Promise((ok) => setTimeout(ok, 5));
+  const at = performance.now(); gl.useProgram(p);
+  const draw = (t) => { gl.uniform1f(gl.getUniformLocation(p, 'loadedAt'), at); gl.uniform1f(gl.getUniformLocation(p, 'beat'), Math.abs(Math.sin((t - at) / 300))); gl.drawArrays(gl.TRIANGLES, 0, 3); requestAnimationFrame(draw); };
+  draw(at);
+})();
+</script>

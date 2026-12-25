@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glaze Room · pour with your pointer</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    display: grid;
+    grid-template-columns: minmax(180px, 19vw) 1fr;
+    grid-template-rows: 100%;
+    background: #e9dfcf;
+    color: #2b1d16;
+    font-family: Georgia, "Times New Roman", serif;
+  }
+  aside {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 0;
+    overflow: hidden;
+    padding: 32px 24px;
+    border-right: 6px solid #9b3b1f;
+  }
+  h1 { margin: 0; font-size: clamp(28px, 3.6vw, 52px); font-weight: 400; font-style: italic; line-height: 0.95; letter-spacing: -0.02em; }
+  p { margin: 14px 0 0; font-size: 15px; line-height: 1.5; }
+  .kicker { margin: 0 0 12px; font: 600 11px/1.4 system-ui, sans-serif; letter-spacing: 0.18em; text-transform: uppercase; color: #9b3b1f; }
+  ul { list-style: none; margin: 0; padding: 0; font: 12px/1 system-ui, sans-serif; }
+  li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #2b1d1626; }
+  i { width: 14px; height: 14px; border-radius: 50%; }
+  #stage { position: relative; min-width: 0; min-height: 0; background: #000; }
+  canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+  @media (max-width: 700px) {
+    body { grid-template-columns: 100%; grid-template-rows: auto 1fr; }
+    aside { padding: 12px 16px; border-right: 0; border-bottom: 4px solid #9b3b1f; }
+    h1 { font-size: 26px; }
+    p { margin-top: 6px; font-size: 13px; }
+    ul, .kicker { display: none; }
+  }
+  @media (max-height: 620px) { ul { display: none; } }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }</script>
+<body>
+<aside>
+  <header>
+    <div class="kicker">Kiln notebook, firing seven</div>
+    <h1>Glaze<br>Room</h1>
+    <p>Hold the button and drag across the dark. Molten colour pours, curls, and cools away.</p>
+  </header>
+  <ul>
+    <li><i style="background:#f9681a"></i>Iron vermilion</li>
+    <li><i style="background:#d7aa12"></i>Rutile gold</li>
+    <li><i style="background:#ed1a95"></i>Copper rose</li>
+    <li><i style="background:#cbb89a"></i>Bone ash</li>
+    <li><i style="background:#bb1638"></i>Oxblood</li>
+    <li><i style="background:#2a59f3"></i>Cobalt</li>
+    <li><i style="background:#1fbc9e"></i>Celadon</li>
+    <li><i style="background:#a52fce"></i>Manganese plum</li>
+  </ul>
+</aside>
+<main id="stage"></main>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

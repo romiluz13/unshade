@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><body style="margin:0"><canvas id="c" width="1280" height="700"></canvas><script src="raw.js"></script><script>
+// The page is its own router: an address change is taken over with intercept(), and the wheel turns the scenes.
+const gl = c.getContext('webgl'), p = fill(gl, 'vec4(fract(gl_FragCoord.x / 200. + t), scene, .4, 1.)', 'uniform float t; uniform float scene;'), T = gl.getUniformLocation(p, 't'), S = gl.getUniformLocation(p, 'scene');
+let scene = 0; navigation.addEventListener('navigate', (e) => { if (e.canIntercept) e.intercept({ async handler() { scene = 1; } }); });
+addEventListener('wheel', () => { if (!/two/.test(location)) navigation.navigate('/two').finished.catch(() => {}); });
+always((s) => { gl.uniform1f(T, s); gl.uniform1f(S, scene); gl.drawArrays(gl.TRIANGLES, 0, 3); });
+</script>

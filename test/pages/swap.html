@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><body style="margin:0"><canvas id="c" width="1280" height="700"></canvas><script src="raw.js"></script><script>
+const gl = c.getContext('webgl'), p = fill(gl, 'texture2D(photo, gl_FragCoord.xy / vec2(1280., 700.)) * (.8 + .2 * sin(t))', 'uniform float t; uniform sampler2D photo;'), T = gl.getUniformLocation(p, 't');
+const make = (a, b) => { const k = document.createElement('canvas'); k.width = k.height = 64; const x = k.getContext('2d'); x.fillStyle = a; x.fillRect(0, 0, 64, 64); x.fillStyle = b; x.fillRect(16, 16, 32, 32); const i = new Image(); i.src = k.toDataURL(); return i; };
+const one = make('#036', '#fc0'), two = make('#600', '#0fc'); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+let now = null, want = one; addEventListener('mousemove', (e) => { want = e.clientX > 640 ? two : one; });
+always((s) => { if (want !== now && want.complete) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, want); now = want; } gl.uniform1f(T, s); gl.drawArrays(gl.TRIANGLES, 0, 3); });
+</script>

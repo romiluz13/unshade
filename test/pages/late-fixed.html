@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>Late</title><style>body{margin:0;height:5000px}</style>
+<p>A long page whose effect stays on the screen and is slow to begin.</p>
+<script type="module">
+// Our own page: nothing draws for twelve seconds, then a canvas fixed to the screen does.
+import { effect } from './effect.js';
+setTimeout(() => effect({ still: 0.5 }), 12000);
+</script>

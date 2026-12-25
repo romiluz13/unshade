@@ -1,0 +1,10 @@
+.scratch/
+.team/
+captures/
+node_modules/
+rebuilds/
+research/
+research/probe/profile/
+runs/
+spike/
+out/

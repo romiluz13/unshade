@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><title>Further down</title>
+<style>body{margin:0;height:6000px;background:#eee}canvas{position:absolute;left:100px;width:800px;height:500px}</style>
+<h1>Words first, pictures much lower.</h1>
+<canvas id="flat" width="400" height="200" style="top:120px;width:400px;height:200px"></canvas>
+<canvas id="first" width="800" height="500" style="top:2600px"></canvas>
+<canvas id="second" width="800" height="500" style="top:4400px"></canvas>
+<script>
+// Our own page: a flat label on the first screen, and two effects that start only once they are scrolled to.
+document.getElementById('flat').getContext('2d').fillRect(0, 0, 400, 200);
+function start(canvas) {
+  const gl = canvas.getContext('webgl');
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+  const p = gl.createProgram();
+  gl.attachShader(p, sh(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){gl_Position=vec4(a,0.,1.);}'));
+  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `precision highp float; uniform float t; void main(){gl_FragColor=vec4(fract(gl_FragCoord.x/90.+t),.${canvas.id === 'first' ? 3 : 7},.5,1.);}`));
+  gl.linkProgram(p); gl.useProgram(p);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const t = gl.getUniformLocation(p, 't');
+  const draw = (now) => { gl.uniform1f(t, now / 1000); gl.drawArrays(gl.TRIANGLES, 0, 3); requestAnimationFrame(draw); };
+  requestAnimationFrame(draw);
+}
+const seen = new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting) { seen.unobserve(e.target); start(e.target); } });
+for (const id of ['first', 'second']) seen.observe(document.getElementById(id));
+</script>

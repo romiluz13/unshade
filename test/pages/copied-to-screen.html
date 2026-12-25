@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><body style="margin:0"><canvas id="c" width="1280" height="700"></canvas><script src="raw.js"></script>
+<script>
+const gl = c.getContext('webgl2', { antialias: false }), p = fill(gl, 'vec4(fract(gl_FragCoord.x / 200. + t), .2, .4, 1.)', 'uniform float t;'), t = gl.getUniformLocation(p, 't');
+const f = gl.createFramebuffer(), b = gl.createRenderbuffer();
+gl.bindRenderbuffer(gl.RENDERBUFFER, b); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, 4, gl.RGBA8, 1280, 700);
+gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, b);
+always((s) => {
+  gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.uniform1f(t, s); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+  gl.blitFramebuffer(0, 0, 1280, 700, 0, 0, 1280, 700, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+});
+</script>

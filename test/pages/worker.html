@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><title>Worker canvas</title><style>body{margin:0}</style><canvas id="c" width="1000" height="600"></canvas>
+<script>
+const off = document.getElementById('c').transferControlToOffscreen();
+const code = `onmessage = (e) => { const gl = e.data.getContext('webgl'); const draw = () => { gl.clearColor(0, 1, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.POINTS, 0, 0); setTimeout(draw, 50); }; draw(); };`;
+new Worker(URL.createObjectURL(new Blob([code]))).postMessage(off, [off]);
+</script>

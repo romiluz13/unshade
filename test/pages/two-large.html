@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>Two large</title><style>body{margin:0;background:#000}canvas{display:block}p{position:absolute;margin:0;left:0;top:0;width:640px;height:800px;background:#f0f;z-index:9}</style>
+<script type="module">
+// Two canvases of our own. The first and larger one barely moves; the second one moves a lot. Pink words lie over the second.
+import { fullscreen } from './two-large.js';
+fullscreen(740, 'vec3(0.2, 0.2, 0.2 + 0.05 * step(0.99, sin(t * 3.0)) * step(p.x, 30.0))', 'quiet');
+fullscreen(540, 'vec3(0.0, step(0.5, fract(p.x / 90.0 - t)), 0.0)', 'lively');
+document.body.insertAdjacentHTML('beforeend', '<p>Words</p>');
+</script>

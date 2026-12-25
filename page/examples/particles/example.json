@@ -1,0 +1,110 @@
+{
+ "title": "A floor of particles the mouse can blow open, remade as a night lagoon",
+ "original": {
+  "name": "WebGPU compute particles",
+  "by": "the three.js authors",
+  "url": "https://threejs.org/examples/webgpu_compute_particles.html",
+  "licence": "MIT",
+  "alt": "Film of the original: a floor of red, green and yellow dots; a mouse opens a hole in it."
+ },
+ "judged": "Three Claude agents who had not built it and were not told which side was the original called it the same effect, and a different design.",
+ "rebuild": "The same particles as glowing plankton in a night lagoon. Move the mouse or a finger across it.",
+ "film": [
+  "film/1.jpg",
+  "film/2.jpg",
+  "film/3.jpg",
+  "film/4.jpg",
+  "film/5.jpg",
+  "film/6.jpg"
+ ],
+ "ms": 400,
+ "effect": [
+  {
+   "says": "Two hundred thousand small round dots, each with its own mix of colour shading across its face, lie evenly over a faint floor grid.",
+   "facts": [
+    "f7",
+    "f20",
+    "f21"
+   ]
+  },
+  {
+   "says": "Every frame the graphics card moves each dot itself: weight pulls it down, it slowly loses speed, and it bounces softly off the floor.",
+   "facts": [
+    "f10",
+    "f15"
+   ]
+  },
+  {
+   "says": "Moving the mouse runs a second calculation that shoves dots away from the spot under the pointer, hardest close by, and nothing pulls them back, so the hole stays.",
+   "facts": [
+    "f11",
+    "f16",
+    "f19"
+   ]
+  },
+  {
+   "says": "Dragging swings the viewpoint around the field, and scrolling moves the viewer nearer or farther away.",
+   "facts": [
+    "f17",
+    "f18"
+   ]
+  },
+  {
+   "says": "Each picture is first drawn out of sight and then copied to the screen.",
+   "facts": [
+    "f5",
+    "f9"
+   ]
+  }
+ ],
+ "facts": [
+  {
+   "id": "f5",
+   "says": "Each frame takes 3 draws. 2 of them go into 1 hidden buffer, 1 goes to the screen. Before that, 1 calculation runs on the graphics card."
+  },
+  {
+   "id": "f7",
+   "says": "Program 3 draws 1 time for each frame, up to 6 points at a time, repeated up to 200,000 times."
+  },
+  {
+   "id": "f9",
+   "says": "Program 4 draws 1 time for each frame, one triangle at a time, and reads 1 image."
+  },
+  {
+   "id": "f10",
+   "says": "Program 1 draws nothing itself. It calculates 1 time for each frame."
+  },
+  {
+   "id": "f11",
+   "says": "Program 5 draws nothing itself. It calculates 0.121 times on average for each frame. It ran only in the visit with the mouse."
+  },
+  {
+   "id": "f15",
+   "says": "Settings seen in program 1: object.nodeUniform1 -0.00098; object.nodeUniform3 0.99; object.nodeUniform4 0.8; object.nodeUniform5 200,000."
+  },
+  {
+   "id": "f16",
+   "says": "Settings seen in program 5: object.nodeUniform3 200,000."
+  },
+  {
+   "id": "f17",
+   "says": "With the mouse, 1 shader value and 6 numbers in the scene are different."
+  },
+  {
+   "id": "f18",
+   "says": "While scrolling, 2 numbers in the scene are different."
+  },
+  {
+   "id": "f19",
+   "says": "object.nodeUniform2 in program 5 holds 3 numbers, which move by up to 5.76. It was used only with the mouse."
+  },
+  {
+   "id": "f20",
+   "says": "One object has a shape of 4 points, repeated 200,000 times."
+  },
+  {
+   "id": "f21",
+   "says": "One object has a shape of 184 points."
+  }
+ ]
+}

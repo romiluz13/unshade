@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>Leave</title>
+<style>body{margin:0}button{position:absolute;left:600px;top:400px}</style><button>Explore</button>
+<script type="module">
+// Our own page: the only button that fits goes to another site, after fading the page out.
+import { effect } from './effect.js';
+effect({ still: 0.25 });
+document.querySelector('button').addEventListener('click', () => {
+  document.body.style.opacity = '0';
+  setTimeout(() => { location.href = `http://localhost:${location.port}/three-wave.html`; }, 300);
+});
+</script>

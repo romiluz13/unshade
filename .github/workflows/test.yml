@@ -1,0 +1,27 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    # The tests film real pages in Chrome, and Unshade was built and tried on a Mac.
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: The packed package installs and starts in an empty folder
+        run: |
+          file="$PWD/$(npm pack --silent)"
+          cd "$(mktemp -d)"
+          npm init -y > /dev/null
+          npm install "$file"
+          npx --no-install unshade --version

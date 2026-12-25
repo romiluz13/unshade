@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>Enter</title>
+<style>body{margin:0;background:#111;color:#eee}button{position:absolute;font-size:20px;text-transform:uppercase}</style>
+<p id="loading">Loading</p>
+<div id="cookie-banner" style="position:absolute;bottom:0">We use cookies. <button style="position:static">Explore</button></div>
+<form style="position:absolute;top:60px" onsubmit="return false"><button style="position:static">Start</button></form>
+<script type="module">
+// Our own page: the effect begins only after the button that appears when loading is over.
+import { effect } from './effect.js';
+const values = { presses: 0 };
+let begun = false;
+setTimeout(() => {
+  document.getElementById('loading').remove();
+  const button = document.body.appendChild(document.createElement('button'));
+  button.style.cssText = 'left:600px;top:400px';
+  button.innerHTML = '<span> Enter </span>';
+  button.addEventListener('click', () => { values.presses++; if (!begun) { begun = true; button.style.opacity = '0.2'; effect(values); } });
+}, 1500);
+</script>

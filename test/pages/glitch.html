@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><body style="margin:0"><canvas id="c" width="1280" height="700"></canvas><script src="raw.js"></script><script>
+// Sparks follow the mouse. The flicker has nothing to do with the mouse: a new strength every half second.
+const gl = c.getContext('webgl'), p = fill(gl, 'vec4(fract(gl_FragCoord.x / 200. + t), flicker, .4, 1.)', 'uniform float t; uniform float flicker;');
+const T = gl.getUniformLocation(p, 't'), F = gl.getUniformLocation(p, 'flicker');
+let moved = false, sparks = [], flicker = .5, next = 0;
+addEventListener('mousemove', () => { moved = true; });
+always((s) => {
+  if (moved) { sparks.push({ dx: Math.random() - .5, dy: Math.random() - .5 }); moved = false; }
+  if (s > next) { next = s + .5; flicker = Math.random(); }
+  gl.uniform1f(T, s); gl.uniform1f(F, flicker); gl.drawArrays(gl.TRIANGLES, 0, 3);
+});
+</script>

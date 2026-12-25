@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><body style="margin:0"><canvas id="c" width="1280" height="700"></canvas><script src="raw.js"></script><script>
+const gl = c.getContext('webgl'); fill(gl, 'texture2D(trail, gl_FragCoord.xy / vec2(1280., 700.)) + vec4(0., 0., fract(gl_FragCoord.x / 200. + t), 1.)', 'uniform float t; uniform sampler2D trail;');
+const p = gl.getParameter(gl.CURRENT_PROGRAM), T = gl.getUniformLocation(p, 't');
+const paper = document.createElement('canvas'); paper.width = paper.height = 256; const pen = paper.getContext('2d'); pen.fillStyle = '#000'; pen.fillRect(0, 0, 256, 256);
+gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+let at = null; addEventListener('mousemove', (e) => { at = [e.clientX / 1280 * 256, e.clientY / 700 * 256]; });
+always((s) => { pen.fillStyle = 'rgba(0,0,0,.03)'; pen.fillRect(0, 0, 256, 256); if (at) { pen.fillStyle = '#f40'; pen.beginPath(); pen.arc(at[0], at[1], 20, 0, 7); pen.fill(); }
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, paper); gl.uniform1f(T, s); gl.drawArrays(gl.TRIANGLES, 0, 3); });
+</script>

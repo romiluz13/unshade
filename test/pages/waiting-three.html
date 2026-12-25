@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><body style="margin:0"><canvas id="c" width="1280" height="700"></canvas><script src="raw.js"></script><script>
+const gl = c.getContext('webgl'), p = fill(gl, 'vec4(fract(gl_FragCoord.x / 200. + t), .2, .4, 1.)', 'uniform float t;'), T = gl.getUniformLocation(p, 't');
+always((s) => { gl.uniform1f(T, s); gl.drawArrays(gl.TRIANGLES, 0, 3); });
+</script><script type="importmap">{ "imports": { "three": "/three/build/three.module.js" } }</script><script type="module">import * as THREE from "three"; const r = new THREE.WebGLRenderer(); r.setSize(1280, 760); document.body.append(r.domElement); const s = new THREE.Scene(), k = new THREE.PerspectiveCamera(40, 1280/760, 0.1, 99); k.position.z = 9;
+r.toneMapping = THREE.ACESFilmicToneMapping; const m = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshNormalMaterial()); s.add(m);
+new IntersectionObserver(([e]) => r.setAnimationLoop(e.intersectionRatio > .5 ? (t) => { m.rotation.y = t / 500; r.render(s, k); } : null), { threshold: [0, .5, 1] }).observe(r.domElement);
+</script>

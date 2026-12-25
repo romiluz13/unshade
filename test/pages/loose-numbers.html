@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><body style="margin:0"><canvas id="c" width="1280" height="700"></canvas><script src="raw.js"></script><script>
+const gl = c.getContext('webgl'), p = fill(gl, 'vec4(fract(gl_FragCoord.x / 200. + t), hover, wide / 9. + float(pressed), 1.)', 'uniform float t; uniform float hover; uniform float wide; uniform int pressed;');
+const at = (n) => gl.getUniformLocation(p, n), T = at('t'), H = at('hover'), W = at('wide'), P = at('pressed');
+let hover = null;
+addEventListener('mousemove', () => { hover = 1; }, { once: true });
+always((s) => { gl.uniform1f(T, s); gl.uniform1f(H, hover); gl.uniform1fv(W, ['5']); gl.uniform1i(P, undefined); gl.drawArrays(gl.TRIANGLES, 0, 3); });
+</script>

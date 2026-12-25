@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>Inner</title><style>body{margin:0}</style>
+<script type="module">
+import { effect } from './effect.js';
+const values = { pull: 0, tint: 0.25 };
+effect(values);
+addEventListener('mousemove', (e) => { values.pull = e.clientX / innerWidth; });
+</script>

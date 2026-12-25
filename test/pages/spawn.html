@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><body style="margin:0"><script type="importmap">{ "imports": { "three": "/three/build/three.module.js" } }</script><script type="module">import * as THREE from "three"; const r = new THREE.WebGLRenderer(); r.setSize(1280, 760); document.body.append(r.domElement); const s = new THREE.Scene(), k = new THREE.PerspectiveCamera(40, 1280/760, 0.1, 99); k.position.z = 9;
+const g = new THREE.BoxGeometry(), q = new THREE.MeshNormalMaterial(), still = new THREE.Mesh(g, q); s.add(still); let go = null;
+addEventListener('mousemove', (e) => { go = [(e.clientX / 1280 - .5) * 11, (.5 - e.clientY / 760) * 6.5]; }); const all = [];
+r.setAnimationLoop(() => { if (go) { const m = new THREE.Mesh(g, q); m.scale.setScalar(.3); m.position.set(go[0], go[1], 1); s.add(m); all.push(m); go = null; } for (const m of all) m.position.y -= .05; r.render(s, k); });
+</script>

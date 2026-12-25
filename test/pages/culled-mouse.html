@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><body style="margin:0"><script type="importmap">{ "imports": { "three": "/three/build/three.module.js" } }</script><script type="module">import * as THREE from "three"; const r = new THREE.WebGLRenderer(); r.setSize(1280, 760); document.body.append(r.domElement); const s = new THREE.Scene(), k = new THREE.PerspectiveCamera(40, 1280/760, 0.1, 99); k.position.z = 9;
+s.add(new THREE.HemisphereLight(0xffffff, 0x222222, 3));
+for (let i = 0; i < 10; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL(i / 10, .8, .5) })); m.position.set((i - 5) * 2, 0, 0); s.add(m); }
+let aim = 0; addEventListener('mousemove', (e) => { aim = (e.clientX / 1280 - .5) * 12; });
+r.setAnimationLoop((t) => { k.position.x += (aim - k.position.x) * .1; s.rotation.x = t / 3000; r.render(s, k); });
+</script>

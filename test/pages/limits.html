@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>../../title</title><style>body{margin:0}</style>
+<img src="pixel.svg?name=../../../escaped-picture" alt="" style="position:absolute;width:10px;height:10px">
+<script type="module">
+// Our own page: it loads a picture and a model, and gives everything a name that would be a path.
+import { effect } from './effect.js';
+await fetch('model.glb?file=../../../escaped-model').then((r) => r.arrayBuffer());
+effect({ still: 0.5 });
+</script>

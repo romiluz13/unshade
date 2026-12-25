@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><body style="margin:0"><canvas id="c" width="1280" height="700"></canvas><script src="raw.js"></script><script>
+// Four lamps in one list, each number of it set by its own place in the list.
+const gl = c.getContext('webgl'), p = fill(gl, 'vec4(fract(gl_FragCoord.x / 200. + t), gl_FragCoord.x < 320. ? lamp[0] : gl_FragCoord.x < 640. ? lamp[1] : gl_FragCoord.x < 960. ? lamp[2] : lamp[3], .2, 1.)', 'uniform float t; uniform float lamp[4];');
+const T = gl.getUniformLocation(p, 't'), at = [0, 1, 2, 3].map((i) => gl.getUniformLocation(p, `lamp[${i}]`)); let mx = 0;
+addEventListener('mousemove', (e) => { mx = e.clientX; });
+always((s) => { gl.uniform1f(T, s); at.forEach((l, i) => gl.uniform1f(l, i && mx > i * 320 ? 1 : 0)); gl.drawArrays(gl.TRIANGLES, 0, 3); });
+</script>

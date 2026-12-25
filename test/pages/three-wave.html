@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><title>Three wave</title>
+<style>body{margin:0;background:#112}canvas{display:block}h1{position:fixed;color:#fff}</style>
+<h1>Words on top</h1>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const small = document.body.appendChild(document.createElement('canvas'));
+small.width = 60; small.height = 40; small.style.cssText = 'position:fixed;right:0;bottom:0';
+small.getContext('2d').fillRect(0, 0, 60, 40);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.append(renderer.domElement);
+const scene = new THREE.Scene();
+scene.name = 'stage';
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 50);
+camera.position.z = 6;
+const material = new THREE.ShaderMaterial({
+  uniforms: { uTime: { value: 0 }, uPull: { value: 0 }, uDepth: { value: 0 }, uTint: { value: new THREE.Color(0.2, 0.6, 0.9) }, uGrain: { value: 0 } },
+  vertexShader: `// a comment that must not reach the agent
+uniform float uTime; uniform float uPull; varying float vLift;
+void main() { vLift = sin(position.x * 3.0 + uTime) * (0.2 + uPull); gl_Position = projectionMatrix * modelViewMatrix * vec4(position + normal * vLift, 1.0); }`,
+  fragmentShader: `uniform vec3 uTint; uniform float uDepth; uniform float uGrain; varying float vLift;
+void main() { gl_FragColor = vec4(uTint * (0.6 + vLift + uDepth) + uGrain * 0.01, 1.0); }`,
+});
+const wave = new THREE.Mesh(new THREE.PlaneGeometry(4, 3, 64, 48), material);
+wave.name = 'wave';
+scene.add(wave);
+addEventListener('mousemove', (e) => { material.uniforms.uPull.value = e.clientX / innerWidth; });
+addEventListener('wheel', () => { material.uniforms.uDepth.value += 0.05; });
+document.body.insertAdjacentHTML('beforeend', '<div style="height:3000px"></div>');
+renderer.setAnimationLoop((t) => { material.uniforms.uTime.value = t / 1000; material.uniforms.uGrain.value = crypto.getRandomValues(new Uint8Array(1))[0]; renderer.render(scene, camera); });
+</script>

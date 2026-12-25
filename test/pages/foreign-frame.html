@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><title>Foreign frame</title><style>body{margin:0}iframe{width:1000px;height:600px;border:0}</style>
+<script>
+// localhost and 127.0.0.1 are two sites to the browser, served by the same test server.
+document.write(`<iframe src="http://localhost:${location.port}/inner.html"></iframe>`);
+</script>

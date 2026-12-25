@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><body style="margin:0"><canvas id="c" width="1280" height="700"></canvas><script src="raw.js"></script><script>
+// A glow is drawn while the mouse moves (it follows) and while the wheel turns (always the same strength).
+const gl = c.getContext('webgl'), a = fill(gl, 'vec4(fract(gl_FragCoord.x / 200. + t), .3, .4, 1.)', 'uniform float t;'), T = gl.getUniformLocation(a, 't');
+const b = fill(gl, 'vec4(glow, glow, 0., 1.) * step(gl_FragCoord.y, 200.)', 'uniform float glow;'), G = gl.getUniformLocation(b, 'glow'); let glow = 0;
+addEventListener('mousemove', (e) => { glow = e.clientX / 1280; }); addEventListener('wheel', () => { glow = .5; });
+always((s) => { gl.useProgram(a); gl.uniform1f(T, s); gl.drawArrays(gl.TRIANGLES, 0, 3); if (glow) { gl.useProgram(b); gl.uniform1f(G, glow); gl.drawArrays(gl.TRIANGLES, 0, 3); } });
+</script>

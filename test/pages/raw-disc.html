@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>Raw disc</title>
+<style>body{margin:0}canvas{display:block;width:100vw;height:100vh}</style><div id="host"></div>
+<script>
+const c = document.createElement('canvas');
+document.getElementById('host').attachShadow({ mode: 'closed' }).append(c);
+c.width = innerWidth; c.height = innerHeight; c.style.cssText = 'display:block;width:100vw;height:100vh';
+setTimeout(() => {
+  const gl = c.getContext('webgl');
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+  const p = gl.createProgram();
+  gl.attachShader(p, sh(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){gl_Position=vec4(a,0.,1.);}'));
+  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, 'precision highp float; uniform float t; uniform vec2 size; void main(){vec2 q=gl_FragCoord.xy/size-.5; float d=length(q); gl_FragColor=vec4(vec3(step(d,.2+.1*sin(t*4.))),1.);}'));
+  gl.linkProgram(p); gl.useProgram(p);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const t = gl.getUniformLocation(p, 't'), size = gl.getUniformLocation(p, 'size');
+  const draw = (now) => { gl.uniform1f(t, now / 1000); gl.uniform2f(size, c.width, c.height); gl.drawArrays(gl.TRIANGLES, 0, 3); requestAnimationFrame(draw); };
+  requestAnimationFrame(draw);
+}, 1500);
+</script>

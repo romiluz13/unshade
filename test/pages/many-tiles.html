@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><body style="margin:0"><canvas id="c" width="1280" height="700"></canvas><script src="raw.js"></script><script>
+// 300 tiles, one draw each; the ones under the mouse light up. The mouse touches rows 6 to 10 (draw 200 and later: right part).
+const gl = c.getContext('webgl'), p = fill(gl, 'vec4(.1 + hover, .2, .4, 1.)', 'uniform float hover;'), H = gl.getUniformLocation(p, 'hover'); let m = [-1, -1];
+addEventListener('mousemove', (e) => { m = [Math.floor(e.clientX / 64), Math.floor(e.clientY / 46)]; }); gl.enable(gl.SCISSOR_TEST);
+always(() => { for (let i = 0; i < 300; i++) { const x = i % 20, y = 14 - Math.floor(i / 20); gl.scissor(x * 64, 700 - (y + 1) * 46, 60, 42); gl.uniform1f(H, x === m[0] && y === m[1] && i >= 200 ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3); } });
+</script>

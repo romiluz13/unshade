@@ -1,0 +1,160 @@
+{
+ "title": "A fluid you can drag, remade as molten glaze",
+ "original": {
+  "name": "WebGL Fluid Simulation",
+  "by": "Pavel Dobryakov",
+  "url": "https://paveldogreat.github.io/WebGL-Fluid-Simulation/",
+  "licence": "MIT",
+  "alt": "Film of the original: glowing coloured smoke follows a mouse across a black screen."
+ },
+ "judged": "Three Claude agents who had not built it and were not told which side was the original called it the same effect. Another one, asked about the design, called it a different design.",
+ "rebuild": "The same fluid as molten kiln glaze. This page drags it until you do. Press and drag.",
+ "drag": true,
+ "film": [
+  "film/1.jpg",
+  "film/2.jpg",
+  "film/3.jpg",
+  "film/4.jpg",
+  "film/5.jpg",
+  "film/6.jpg",
+  "film/7.jpg",
+  "film/8.jpg"
+ ],
+ "ms": 100,
+ "effect": [
+  {
+   "says": "The picture is not a set of objects but a flowing liquid that is worked out again every frame on hidden images before anything reaches the screen.",
+   "facts": [
+    "f3",
+    "f4",
+    "f30"
+   ]
+  },
+  {
+   "says": "Dragging the mouse drops a soft round dab of colour and gives the liquid a push in the direction you move.",
+   "facts": [
+    "f4",
+    "f26",
+    "f28",
+    "f29"
+   ]
+  },
+  {
+   "says": "On a coarse grid the computer keeps the small swirls alive and then evens out the pressure in many repeated steps, so the liquid curls around instead of piling up.",
+   "facts": [
+    "f5",
+    "f13",
+    "f16"
+   ]
+  },
+  {
+   "says": "The flow carries the colour along on a much finer image, and the colour slowly fades away.",
+   "facts": [
+    "f8",
+    "f17",
+    "f30"
+   ]
+  },
+  {
+   "says": "The brightest colour is shrunk and enlarged again many times to make a soft glow around it.",
+   "facts": [
+    "f6",
+    "f11",
+    "f12",
+    "f14",
+    "f20",
+    "f21"
+   ]
+  },
+  {
+   "says": "Streaks of light and shadow are smeared outward from one spot and softened, which gives the liquid its halo and depth.",
+   "facts": [
+    "f7",
+    "f15",
+    "f22"
+   ]
+  }
+ ],
+ "facts": [
+  {
+   "id": "f3",
+   "says": "Each frame takes 48 draws. 46 of them go into 18 hidden buffers, 2 go to the screen."
+  },
+  {
+   "id": "f4",
+   "says": "It is drawn by 16 shader programs. 1 of them ran only in the visit with the mouse."
+  },
+  {
+   "id": "f5",
+   "says": "Program 13 draws 20 times for each frame, up to 6 points at a time, and reads 2 images."
+  },
+  {
+   "id": "f6",
+   "says": "Program 5 draws 13 times for each frame, up to 6 points at a time, and reads 1 image."
+  },
+  {
+   "id": "f7",
+   "says": "Program 1 draws 2 times for each frame, up to 6 points at a time, and reads 1 image."
+  },
+  {
+   "id": "f8",
+   "says": "Program 9 draws 2 times for each frame, up to 6 points at a time, and reads 2 images."
+  },
+  {
+   "id": "f11",
+   "says": "Program 4 draws 1 time for each frame, up to 6 points at a time, and reads 1 image."
+  },
+  {
+   "id": "f12",
+   "says": "Program 6 draws 1 time for each frame, up to 6 points at a time, and reads 1 image."
+  },
+  {
+   "id": "f13",
+   "says": "Settings seen in program 13: texelSize (0.00488, 0.00781)."
+  },
+  {
+   "id": "f14",
+   "says": "texelSize in program 5 is different from draw to draw: (0.00244, 0.00391), then (0.00488, 0.00781), then (0.0098, 0.0156), and so on."
+  },
+  {
+   "id": "f15",
+   "says": "texelSize in program 1 is different from draw to draw: (0.00318, 0), then (0, 0.0051)."
+  },
+  {
+   "id": "f16",
+   "says": "Settings seen in program 9: texelSize (0.00488, 0.00781)."
+  },
+  {
+   "id": "f17",
+   "says": "dissipation in program 9 is different from draw to draw: 0.2, then 1."
+  },
+  {
+   "id": "f20",
+   "says": "Settings seen in program 4: texelSize (0, 0); threshold 0.6; curve (0.18, 0.84, 0.595)."
+  },
+  {
+   "id": "f21",
+   "says": "Settings seen in program 6: texelSize (0.00488, 0.00781); intensity 0.8."
+  },
+  {
+   "id": "f22",
+   "says": "Settings seen in program 8: texelSize (0, 0); weight 1."
+  },
+  {
+   "id": "f26",
+   "says": "With the mouse, 2 shader values are different."
+  },
+  {
+   "id": "f28",
+   "says": "color in program 16 holds 3 numbers, which move by up to 263. It was used only with the mouse."
+  },
+  {
+   "id": "f29",
+   "says": "point in program 16 holds 2 numbers, which move by up to 0.281. It was used only with the mouse."
+  },
+  {
+   "id": "f30",
+   "says": "dt in programs 9 and 12 moves between 0.016 and 0.0167."
+  }
+ ]
+}

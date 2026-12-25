@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Partly readable</title>
+<style>body{margin:0}iframe,canvas{position:absolute;width:300px;height:200px;border:0}</style>
+<canvas id="away" style="left:0;top:0"></canvas><canvas id="quiet" style="left:320px;top:0"></canvas>
+<script type="module">
+// Our own page: a readable effect that draws more often than is recorded, beside things that cannot be read.
+import { effect } from './effect.js';
+effect({ still: 0.5 }, 1005);
+const off = document.getElementById('away').transferControlToOffscreen();
+new Worker(URL.createObjectURL(new Blob(['onmessage = (e) => e.data.getContext("webgl")']))).postMessage(off, [off]);
+const frame = document.body.appendChild(document.createElement('iframe'));
+frame.style.cssText = 'left:640px;top:0';
+frame.src = `http://localhost:${location.port}/inner.html`;
+</script>

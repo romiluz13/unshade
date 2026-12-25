@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><body style="margin:0"><canvas id="c" width="1280" height="600" style="display:block"></canvas><canvas id="d" width="400" height="180"></canvas><script src="raw.js"></script><script>
+const gl = c.getContext('webgl'), p = fill(gl, 'vec4(fract(gl_FragCoord.x / 200. + t), .3, .4, 1.)', 'uniform float t;'), T = gl.getUniformLocation(p, 't');
+const g2 = d.getContext('webgl'); fill(g2, 'vec4(1., .8, 0., 1.)'); let mx = 0; addEventListener('mousemove', (e) => { mx = e.clientX / 1280; });
+always((s) => { gl.uniform1f(T, s); gl.drawArrays(gl.TRIANGLES, 0, 3); g2.bufferData(g2.ARRAY_BUFFER, new Float32Array([-1, -1, mx, 1, mx + .2, -1]), g2.DYNAMIC_DRAW); g2.drawArrays(g2.TRIANGLES, 0, 3); });
+</script>
