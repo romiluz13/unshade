@@ -102,7 +102,7 @@ On six of the ten sites we picked before testing, the rebuild has the same effec
 | Site and effect | Judges who said same, and why it counts or not |
 |---|---|
 | [activetheory.net](https://activetheory.net)<br>The portal scene with foliage | 3 of 3. Counted as a miss. All three judges said same, but the film shows the logo ring, not the portal we had listed. |
-| [NASA Eyes](https://eyes.nasa.gov/apps/solar-system/)<br>Starfield, sun and orbits | 3 of 3. Same effect. Two of three design judges said it looks too much like the original. |
+| [NASA Eyes](https://eyes.nasa.gov/apps/solar-system/)<br>Starfield, sun and orbits | 3 of 3. Same effect. Two of three design judges said it looks too much like the original, so it is not one of the six. |
 | [messenger.abeto.co](https://messenger.abeto.co)<br>The small turning planet | 3 of 3. Same effect. |
 | [PlayCanvas game](https://playcanv.as/e/p/JtL2iqIH/)<br>The plane over the island | 2 of 3. Same effect. |
 | [atmos.leeroy.ca](https://atmos.leeroy.ca)<br>Sky and clouds in flight | 3 of 3. Same effect. The clouds hardly show in the film, so this is mostly the sky. |
@@ -126,14 +126,12 @@ These are the rebuilds, misses included, in the order of the table. We do not sh
 ## How it works
 
 ```mermaid
-flowchart LR
-  A[Address] --> B[Clean Chrome<br>four visits]
-  B --> C[What the page told<br>the graphics card]
-  C --> D[Facts and film]
-  D --> E[Claude Code<br>one folder, three file tools]
-  E --> F{Opens, moves, no<br>copied code found?}
-  F -- no, or not close yet --> E
-  F -- yes --> G[Film and rebuild<br>side by side]
+flowchart TD
+  A[Clean Chrome visits the address four times] --> B[Measured facts and film]
+  B --> C[Claude Code builds, in one folder with three file tools]
+  C --> D[Checks: it opens, it moves, no copied code found]
+  D -- not yet, up to three rounds --> C
+  D --> E[Film and rebuild, side by side]
 ```
 
 - **It measures, then talks.** Shader programs, values and draws, in WebGL and WebGPU, on a clock that Unshade controls. A page that does not follow that clock is recorded in real time, and the report says so.
@@ -155,6 +153,6 @@ The reasons are in [three short decision records](docs/adr), the words in the [g
 
 ## Status
 
-Version 0.1, new. Built and tested on a Mac with Chrome 159; nobody has tried it on Windows yet. If a site breaks it, [open an issue](https://github.com/romiluz13/unshade/issues) with the address.
+Version 0.1, new. Built and tested on a Mac with Chrome 159; nobody has tried it on Windows or Linux yet. If a site breaks it, [open an issue](https://github.com/romiluz13/unshade/issues) with the address.
 
 [MIT](LICENSE). Other people's work in this package is listed in [THIRD_PARTY.md](THIRD_PARTY.md).

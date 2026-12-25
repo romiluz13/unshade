@@ -10,7 +10,7 @@ Each site was run once and nothing was changed by hand. The judges were Claude a
 | Site | Effect | Result | Judges who said same |
 |---|---|---|---|
 | [activetheory.net](https://activetheory.net) | The portal scene with foliage | Counted as a miss. All three judges said same, but the film shows the logo ring, not the portal we had listed. | 3 of 3 |
-| [NASA Eyes](https://eyes.nasa.gov/apps/solar-system/) | Starfield, sun and orbits | Same effect. Two of three design judges said it looks too much like the original. | 3 of 3 |
+| [NASA Eyes](https://eyes.nasa.gov/apps/solar-system/) | Starfield, sun and orbits | Same effect. Two of three design judges said it looks too much like the original, so it is not one of the six. | 3 of 3 |
 | [messenger.abeto.co](https://messenger.abeto.co) | The small turning planet | Same effect. | 3 of 3 |
 | [PlayCanvas game](https://playcanv.as/e/p/JtL2iqIH/) | The plane over the island | Same effect. | 2 of 3 |
 | [atmos.leeroy.ca](https://atmos.leeroy.ca) | Sky and clouds in flight | Same effect. The clouds hardly show in the film, so this is mostly the sky. | 3 of 3 |
