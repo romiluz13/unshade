@@ -140,7 +140,7 @@ export function html(results) {
 <div class="command"><code id="command">${esc(command)}</code><button type="button" id="copy">Copy</button></div>
 <p id="copied" role="status"></p>
 ${tested ? `<p class="odds"><strong>Same effect, different design on ${c.strict} of ${c.of} sites</strong> we picked before testing. Claude agents were the judges. <a href="#rate">See all ${WORDS[c.of]}</a></p>` : ''}
-<p>${esc(results.took)} You need Node 22.12 or newer, Git and Google Chrome, and Claude Code for the rebuild. <a href="${CODE}#install">How to install</a></p></div></header>
+<p>${esc(results.took)} You need Node 22.12 or newer and Google Chrome, and Claude Code for the rebuild. <a href="${CODE}#install">How to install</a></p></div></header>
 
 ${results.examples.map((k, i) => example(k, i === 0)).join('\n')}
 
@@ -164,7 +164,7 @@ ${results.truth ? truthSection(results.truth) : ''}
 </ul></section>
 
 <section aria-labelledby="start"><h2 id="start">What you need</h2>
-<p>Node 22.12 or newer, Git and Google Chrome. The rebuild runs in Claude Code on your own plan.${results.cost ? ` ${esc(results.cost)}` : ''} Without Claude Code you still get the measurements, the film and a brief that any coding agent can follow.</p>
+<p>Node 22.12 or newer and Google Chrome. The rebuild runs in Claude Code on your own plan.${results.cost ? ` ${esc(results.cost)}` : ''} Without Claude Code you still get the measurements, the film and a brief that any coding agent can follow.</p>
 <p>Coding agents can use it too: <a href="${CODE}/blob/main/skills/unshade/SKILL.md">its skill</a> takes an agent through recording, rebuilding and checking.</p>
 <p>It is free and open source under the MIT licence. <a href="${CODE}">Read the code</a> or <a href="${CODE}/issues">tell us what broke</a>.</p></section>
 </main></body></html>

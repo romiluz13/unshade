@@ -39,7 +39,7 @@ You get it as a page, with the film of the original beside the rebuild, running:
 You need:
 
 - [Node.js](https://nodejs.org) 22.12 or newer. `node --version` tells you.
-- [Git](https://git-scm.com) and [Google Chrome](https://www.google.com/chrome/).
+- [Google Chrome](https://www.google.com/chrome/).
 - [Claude Code](https://code.claude.com), signed in, for the rebuild. It runs on your own plan. Without it you still get the measurements and the film.
 
 **Try it without installing.** Put any 3D website in place of the example:
@@ -91,6 +91,8 @@ Unshade comes with a [skill](skills/unshade/SKILL.md) that takes an agent throug
 ```sh
 npx skills add romiluz13/unshade --skill unshade
 ```
+
+This one step also needs [Git](https://git-scm.com), to fetch the skill.
 
 Then ask: *how does the effect on this site work, and can we have something like it?* `--json` gives an answer a program can read, and the skill explains every exit code.
 
