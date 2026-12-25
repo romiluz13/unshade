@@ -12,11 +12,13 @@ You open a website and smoke curls after your mouse. You want to know how. So yo
 
 Unshade goes in by another door. Whatever the script looks like, in the end the page has to tell the graphics card what to draw. Unshade opens the page in a clean Chrome, writes down what it tells the card, and visits four times: twice untouched, once with the mouse, once scrolling. Comparing the visits shows which values move by themselves, and which were different with the mouse or while scrolling.
 
-Then it hands those measurements to Claude Code with one task: the same effect, another subject, your own code.
+Then it hands those measurements to Claude Code with one task: the same effect, another subject, and not a line copied.
 
 ```sh
 npx --allow-git=root github:romiluz13/unshade paveldogreat.github.io/WebGL-Fluid-Simulation
 ```
+
+On 6 of the 10 sites we picked before testing, the rebuild had the same effect in a different design. Claude agents were the judges, and [the misses are listed too](#does-it-work). A site took 4 to 13 minutes, and Claude Code put that at $0.56 to $2.23. `--allow-git=root` only lets npm fetch this one package from GitHub; it gives no other rights.
 
 ## What it tells you
 
@@ -25,7 +27,7 @@ This is from our run on that same page. Claude wrote the sentences on the left. 
 | In plain words, by Claude | One of the measurements behind it |
 |---|---|
 | The picture is not a set of objects but a flowing liquid that is worked out again every frame on hidden images before anything reaches the screen. | Each frame takes 48 draws. 46 of them go into 18 hidden buffers, 2 go to the screen. |
-| On a coarse grid the computer keeps the small swirls alive and then evens out the pressure in many repeated steps, so the liquid curls around instead of piling up. | Program 13 draws 20 times for each frame, up to 6 points at a time, and reads 2 images. |
+| The flow carries the colour along on a much finer image, and the colour slowly fades away. | dissipation in program 9 is different from draw to draw: 0.2, then 1. |
 | Dragging the mouse drops a soft round dab of colour and gives the liquid a push in the direction you move. | It is drawn by 16 shader programs. 1 of them ran only in the visit with the mouse. |
 
 You get it as a page, with the film of the original beside the rebuild, running:
@@ -38,7 +40,7 @@ You need:
 
 - [Node.js](https://nodejs.org) 22.12 or newer. `node --version` tells you.
 - [Git](https://git-scm.com) and [Google Chrome](https://www.google.com/chrome/).
-- [Claude Code](https://code.claude.com), signed in, for the rebuild. It runs on your own plan. Without it you still get the report.
+- [Claude Code](https://code.claude.com), signed in, for the rebuild. It runs on your own plan. Without it you still get the measurements and the film.
 
 **Try it without installing.** Put any 3D website in place of the example:
 
@@ -46,7 +48,7 @@ You need:
 npx --allow-git=root github:romiluz13/unshade paveldogreat.github.io/WebGL-Fluid-Simulation
 ```
 
-`--allow-git=root` lets npm fetch the one package you name from GitHub, which npm 12 refuses otherwise. It asks once whether it may download itself. Then it records for about a minute, lets Claude Code build, and opens the result in your browser. In the ten-site test one site took 4 to 13 minutes and 88,000 to 387,000 tokens, not counting text read again from the cache. Claude Code put that at $0.56 to $2.23.
+From version 12, npm fetches from GitHub only with `--allow-git=root`; older versions ignore it. npm asks once whether it may download Unshade. Then it records for about a minute, lets Claude Code build, and opens the result in your browser. In the ten-site test one site took 4 to 13 minutes and 88,000 to 387,000 tokens, not counting text read again from the cache. Claude Code put that at $0.56 to $2.23.
 
 **Only want the measurements?** `look` gives you the measured facts, the film and a brief for any coding agent. The sentences in plain words are written by Claude, so they come with the rebuild only. `look` needs no Claude Code and uses none of your plan:
 
@@ -71,7 +73,7 @@ node bin/unshade.js look paveldogreat.github.io/WebGL-Fluid-Simulation
 npm test
 ```
 
-Once the package is on npm, `npx unshade ADDRESS` does the same as the long line.
+These are all the commands. Without installing, write `npx --allow-git=root github:romiluz13/unshade` in place of `unshade`.
 
 | Command | What it does |
 |---|---|
@@ -97,18 +99,18 @@ Then ask: *how does the effect on this site work, and can we have something like
 <!-- results:start -->
 On six of the ten sites we picked before testing, the rebuild has the same effect in a different design. On seven it has the same effect. Claude agents were the judges. Three of them judged each rebuild from film stills, without knowing which side was the original.
 
-| Site | Effect | Result | Judges who said same |
-|---|---|---|---|
-| [activetheory.net](https://activetheory.net) | The portal scene with foliage | Counted as a miss. All three judges said same, but the film shows the logo ring, not the portal we had listed. | 3 of 3 |
-| [NASA Eyes](https://eyes.nasa.gov/apps/solar-system/) | Starfield, sun and orbits | Same effect. Two of three design judges said it looks too much like the original. | 3 of 3 |
-| [messenger.abeto.co](https://messenger.abeto.co) | The small turning planet | Same effect. | 3 of 3 |
-| [PlayCanvas game](https://playcanv.as/e/p/JtL2iqIH/) | The plane over the island | Same effect. | 2 of 3 |
-| [atmos.leeroy.ca](https://atmos.leeroy.ca) | Sky and clouds in flight | Same effect. The clouds hardly show in the film, so this is mostly the sky. | 3 of 3 |
-| [immersive-g.com](https://immersive-g.com) | White relief sculptures | Not the same effect. The original raises finely carved flowers, the rebuild raises torn flakes. The original's film is blank while the mouse moves. | 0 of 3 |
-| [unseen.co](https://unseen.co) | The room after Enter | Same effect. The objects are new, the arrangement is largely the original's. | 3 of 3 |
-| [samsy.ninja](https://www.samsy.ninja) | The neon keyboard | Same effect. The objects are new, the arrangement is largely the original's. | 3 of 3 |
-| [windy.com](https://www.windy.com) | Wind particles over a map | Same effect. The wind streaks are faint in the film. | 2 of 3 |
-| [spline.design](https://spline.design) | The scene on the first screen | Counted as a miss. It filmed a small flat strip of the page, not the 3D scene. | 1 of 3 |
+| Site and effect | Judges who said same, and why it counts or not |
+|---|---|
+| [activetheory.net](https://activetheory.net)<br>The portal scene with foliage | 3 of 3. Counted as a miss. All three judges said same, but the film shows the logo ring, not the portal we had listed. |
+| [NASA Eyes](https://eyes.nasa.gov/apps/solar-system/)<br>Starfield, sun and orbits | 3 of 3. Same effect. Two of three design judges said it looks too much like the original. |
+| [messenger.abeto.co](https://messenger.abeto.co)<br>The small turning planet | 3 of 3. Same effect. |
+| [PlayCanvas game](https://playcanv.as/e/p/JtL2iqIH/)<br>The plane over the island | 2 of 3. Same effect. |
+| [atmos.leeroy.ca](https://atmos.leeroy.ca)<br>Sky and clouds in flight | 3 of 3. Same effect. The clouds hardly show in the film, so this is mostly the sky. |
+| [immersive-g.com](https://immersive-g.com)<br>White relief sculptures | 0 of 3. Not the same effect. The original raises finely carved flowers, the rebuild raises torn flakes. The original's film is blank while the mouse moves. |
+| [unseen.co](https://unseen.co)<br>The room after Enter | 3 of 3. Same effect. The objects are new, the arrangement is largely the original's. |
+| [samsy.ninja](https://www.samsy.ninja)<br>The neon keyboard | 3 of 3. Same effect. The objects are new, the arrangement is largely the original's. |
+| [windy.com](https://www.windy.com)<br>Wind particles over a map | 2 of 3. Same effect. The wind streaks are faint in the film. |
+| [spline.design](https://spline.design)<br>The scene on the first screen | 1 of 3. Counted as a miss. It filmed a small flat strip of the page, not the 3D scene. |
 
 On samsy.ninja and unseen.co the rebuild keeps the original's arrangement, so change that before you publish one. Our own Claude instructions loaded in every run, so your rate may differ. We did not test whether recording a site gives a better rebuild than describing it to Claude in words.
 

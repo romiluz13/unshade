@@ -25,7 +25,9 @@ header { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.25rem; mar
 .command code { flex: 1 1 18rem; min-width: 0; padding: 0.7rem 1rem; background: var(--sheet); border: 1.5px solid var(--ink); overflow-wrap: anywhere; }
 #copy { background: var(--ink); color: var(--sheet); flex: 0 0 auto; min-width: 6rem; }
 #copy:hover { background: var(--measured); }
-#copied { min-height: 1.6em; margin-bottom: 0; }
+#copied { min-height: 1.6em; margin-bottom: 0.6rem; }
+.odds strong { font-size: 1.25rem; }
+.which { margin: 0 0 0.5rem; font-weight: 700; }
 
 section { margin-bottom: clamp(3rem, 7vw, 5.5rem); }
 .stage { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 2rem; }

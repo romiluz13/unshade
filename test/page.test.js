@@ -18,10 +18,18 @@ test('the README and docs/results.md carry the results of the one results file, 
 test('the short count in the README hides no miss and no limit', () => {
   const text = short(results);
   assert.match(text, /On six of the ten sites we picked before testing, the rebuild has the same effect in a different design\. On seven it has the same effect\. Claude agents were the judges\./);
-  for (const s of results.sites) assert.ok(text.includes(`| [${s.name}](${s.url}) | ${s.effect} |`) && (!s.why || text.includes(s.why)), s.name);
+  for (const s of results.sites) assert.ok(text.includes(`| [${s.name}](${s.url})<br>${s.effect} | `) && (!s.why || text.includes(s.why)), s.name);
   for (const s of ['samsy.ninja', 'unseen.co']) assert.match(text, new RegExp(`${s}[^\\n]*the arrangement is largely the original's`));
   assert.match(text, /Of 70 measured facts 65 are right, 4 are wrong and 1 could not be decided\. .*9 of its 10 sentences are right/);
   assert.match(text, /\(docs\/results\.md\)/);
+});
+
+test('beside the first command stand the rate, the time and what the flag does, and the first example is the one the command makes', () => {
+  const page = html(results), top = { page: page.slice(0, page.indexOf('<section')), readme: readFileSync('README.md', 'utf8').split('\n## ')[0] };
+  for (const [where, text] of Object.entries(top)) for (const said of [/6 of (the )?(10|ten) sites/, /--allow-git=root<?.*fetch/]) assert.match(text, said, where);
+  for (const [where, text] of Object.entries(top)) assert.ok(text.includes(results.took), where);
+  assert.equal(results.examples[0], 'fluid');
+  assert.match(results.command, /WebGL-Fluid-Simulation$/);
 });
 
 test('one install line, the same on the page, in the README and in the skill, and what a run took is told in full', () => {

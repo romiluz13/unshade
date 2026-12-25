@@ -52,10 +52,10 @@ function example(key, first) {
   const part = (id) => `<a class="part" href="#${key}-${id}" aria-label="Fact ${id.slice(1)}">${id.slice(1)}</a>`;
   return `<section class="example" aria-labelledby="${key}"><h2 id="${key}">${esc(e.title)}</h2>
 <div class="stage">
-<figure class="film"><div class="screen"><img src="${at}/${still}" data-films="${e.film.map((f) => `${at}/${f}`).join(' ')}" data-ms="${e.ms}" width="1280" height="800" alt="${esc(e.original.alt)}"></div>
-<figcaption><strong>The original, on film.</strong> <a href="${esc(e.original.url)}">${esc(e.original.name)}</a> by ${esc(e.original.by)}, ${esc(e.original.licence)} licence. <button type="button" class="play" aria-pressed="false">Play the film</button></figcaption></figure>
-<figure class="rebuild"><div class="screen"><iframe src="${at}/rebuild/index.html" title="The rebuild, running"${e.drag ? ' data-drag' : ''}${first ? '' : ' loading="lazy"'}></iframe></div>
-<figcaption><strong>The rebuild, running.</strong> ${esc(e.rebuild)}</figcaption></figure>
+<figure class="film"><p class="which">The original, on film</p><div class="screen"><img src="${at}/${still}" data-films="${e.film.map((f) => `${at}/${f}`).join(' ')}" data-ms="${e.ms}" width="1280" height="800" alt="${esc(e.original.alt)}"></div>
+<figcaption><a href="${esc(e.original.url)}">${esc(e.original.name)}</a> by ${esc(e.original.by)}, ${esc(e.original.licence)} licence. <button type="button" class="play" aria-pressed="false">Play the film</button></figcaption></figure>
+<figure class="rebuild"><p class="which">The rebuild, running</p><div class="screen"><iframe src="${at}/rebuild/index.html" title="The rebuild, running"${e.drag ? ' data-drag' : ''}${first ? '' : ' loading="lazy"'}></iframe></div>
+<figcaption>${esc(e.rebuild)}</figcaption></figure>
 </div>
 <ul class="told">${e.effect.map((l) => `<li>${esc(l.says)} <span class="parts">${l.facts.map(part).join(' ')}</span></li>`).join('')}</ul>
 <p class="aside">Written by Claude from the measurements below, numbered as in the full report. We chose this example. ${esc(e.judged)}</p>
@@ -100,7 +100,9 @@ Our own Claude instructions loaded in every run, so your rate may differ. Tested
 // The part of it that stands in the README: the count, every site with its miss, and the limits.
 export const short = (results) => `${headline(results)} Three of them judged each rebuild from film stills, without knowing which side was the original.
 
-${table(results)}
+| Site and effect | Judges who said same, and why it counts or not |
+|---|---|
+${results.sites.map((s) => `| [${s.name}](${s.url})<br>${s.effect} | ${votes(s)}. ${word(s)} |`).join('\n')}
 
 ${results.limits}
 
@@ -137,13 +139,13 @@ export function html(results) {
 <div class="start"><p>Give it an address. It watches the page draw, explains the effect from what it measured, and has Claude Code build a small page that does the same thing with another subject. It copies the technique, never the art, code or models.</p>
 <div class="command"><code id="command">${esc(command)}</code><button type="button" id="copy">Copy</button></div>
 <p id="copied" role="status"></p>
-<p>Needs Node 22.12 or newer, Git and Google Chrome, and Claude Code for the rebuild. <a href="${CODE}#install">How to install</a></p>
-<p><a href="#rate">${rate}</a></p></div></header>
+${tested ? `<p class="odds"><strong>Same effect, different design on ${c.strict} of ${c.of} sites</strong> we picked before testing. Claude agents were the judges. <a href="#rate">See all ${WORDS[c.of]}</a></p>` : ''}
+<p>${esc(results.took)} You need Node 22.12 or newer, Git and Google Chrome, and Claude Code for the rebuild. <code>--allow-git=root</code> only lets npm fetch this one package from GitHub. <a href="${CODE}#install">How to install</a></p></div></header>
 
 ${results.examples.map((k, i) => example(k, i === 0)).join('\n')}
 
 <section aria-labelledby="rate"><h2 id="rate">${tested ? `Same effect, different design: ${c.strict} of ${c.of}` : 'Ten sites, picked before testing'}</h2>
-<p>${CHOICE}</p>
+<p>${rate} ${CHOICE}</p>
 ${tested ? `<p>Each site was run once and nothing was changed by hand. The judges were Claude agents who had not built the tool and were not told which side was the original. Three of them judged each rebuild on each question. The rebuilds and the judges both ran on Claude Sonnet. Counted are ${c.strict} rebuilds that most judges called the same effect and a different design, that passed every check, and whose original film shows the effect we had listed. Without the question about the design it is ${c.same} of ${c.of}.</p>` : ''}
 <div class="wide" tabindex="0" role="region" aria-label="Results per site"><table><thead><tr><th scope="col">The rebuild</th><th scope="col">Site</th><th scope="col">Effect</th><th scope="col">Result</th><th scope="col">Judges who said same</th></tr></thead>
 <tbody>${sites.map((s) => `<tr><td class="still">${s.still ? `<img src="${esc(s.still)}" width="640" height="400" loading="lazy" alt="${esc(s.alt)}">` : ''}</td><th scope="row"><a href="${esc(s.url)}">${esc(s.name)}</a></th><td>${esc(s.effect)}</td>${result(s)}</tr>`).join('\n')}</tbody></table></div>
@@ -162,7 +164,7 @@ ${results.truth ? truthSection(results.truth) : ''}
 </ul></section>
 
 <section aria-labelledby="start"><h2 id="start">What you need</h2>
-<p>Node 22.12 or newer, Git and Google Chrome. The rebuild runs in Claude Code on your own plan.${results.cost ? ` ${esc(results.cost)}` : ''} Without Claude Code you still get the report, the film and a brief that any coding agent can follow.</p>
+<p>Node 22.12 or newer, Git and Google Chrome. The rebuild runs in Claude Code on your own plan.${results.cost ? ` ${esc(results.cost)}` : ''} Without Claude Code you still get the measurements, the film and a brief that any coding agent can follow.</p>
 <p>Coding agents can use it too: <a href="${CODE}/blob/main/skills/unshade/SKILL.md">its skill</a> takes an agent through recording, rebuilding and checking.</p>
 <p>It is free and open source under the MIT licence. <a href="${CODE}">Read the code</a> or <a href="${CODE}/issues">tell us what broke</a>.</p></section>
 </main></body></html>

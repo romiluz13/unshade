@@ -167,8 +167,8 @@
     }
   ],
   "examples": [
-    "particles",
-    "fluid"
+    "fluid",
+    "particles"
   ],
   "cost": "In the ten-site test one site took 4 to 13 minutes and 88,000 to 387,000 tokens, not counting text read again from the cache. Claude Code put that at $0.56 to $2.23.",
   "truth": {
@@ -233,6 +233,7 @@
     ],
     "after": "Since then a value that is infinite at times is left out and named as missing, the sentence about libraries says that the tool misses many, and the count of files says that some may not belong to the effect. The distances in birds were Claude's own mistake, and nothing was changed for them. The breaking glass effect needs a click: no shader drew while it was recorded, so two of its four right facts only say that nothing differed. The report now says so. The counts here, and the ten sites, are from before these changes and were not run again."
   },
+  "took": "A site took 4 to 13 minutes, and Claude Code put that at $0.56 to $2.23.",
   "limits": "On samsy.ninja and unseen.co the rebuild keeps the original's arrangement, so change that before you publish one. Our own Claude instructions loaded in every run, so your rate may differ. We did not test whether recording a site gives a better rebuild than describing it to Claude in words.",
   "notes": [
     "A different design, in the judges' eyes, can still keep the original's arrangement. On samsy.ninja both have one large figure among floating signs, an arc at its feet and a mirror image in the floor. On unseen.co both have a pearl ball right of the middle, steps leading up to it and a rock in the water. The design judges of unseen.co saw its entry screen as the original page, and the room only in the film. Change the arrangement before you publish a rebuild.",
