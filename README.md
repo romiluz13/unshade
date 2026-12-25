@@ -15,10 +15,10 @@ Unshade goes in by another door. Whatever the script looks like, in the end the 
 Then it hands those measurements to Claude Code with one task: the same effect, another subject, and not a line copied.
 
 ```sh
-npx --allow-git=root github:romiluz13/unshade paveldogreat.github.io/WebGL-Fluid-Simulation
+npx unshade paveldogreat.github.io/WebGL-Fluid-Simulation
 ```
 
-On 6 of the 10 sites we picked before testing, the rebuild had the same effect in a different design. Claude agents were the judges, and [the misses are listed too](#does-it-work). A site took 4 to 13 minutes, and Claude Code put that at $0.56 to $2.23. `--allow-git=root` only lets npm fetch this one package from GitHub; it gives no other rights.
+On 6 of the 10 sites we picked before testing, the rebuild had the same effect in a different design. Claude agents were the judges, and [the misses are listed too](#does-it-work). A site took 4 to 13 minutes, and Claude Code put that at $0.56 to $2.23.
 
 ## What it tells you
 
@@ -45,21 +45,21 @@ You need:
 **Try it without installing.** Put any 3D website in place of the example:
 
 ```sh
-npx --allow-git=root github:romiluz13/unshade paveldogreat.github.io/WebGL-Fluid-Simulation
+npx unshade paveldogreat.github.io/WebGL-Fluid-Simulation
 ```
 
-From version 12, npm fetches from GitHub only with `--allow-git=root`; older versions ignore it. npm asks once whether it may download Unshade. Then it records for about a minute, lets Claude Code build, and opens the result in your browser. In the ten-site test one site took 4 to 13 minutes and 88,000 to 387,000 tokens, not counting text read again from the cache. Claude Code put that at $0.56 to $2.23.
+npm asks once whether it may download Unshade. Then it records for about a minute, lets Claude Code build, and opens the result in your browser. In the ten-site test one site took 4 to 13 minutes and 88,000 to 387,000 tokens, not counting text read again from the cache. Claude Code put that at $0.56 to $2.23.
 
 **Only want the measurements?** `look` gives you the measured facts, the film and a brief for any coding agent. The sentences in plain words are written by Claude, so they come with the rebuild only. `look` needs no Claude Code and uses none of your plan:
 
 ```sh
-npx --allow-git=root github:romiluz13/unshade look paveldogreat.github.io/WebGL-Fluid-Simulation
+npx unshade look paveldogreat.github.io/WebGL-Fluid-Simulation
 ```
 
 **Keep it.** This gives you the command `unshade`:
 
 ```sh
-npm install -g --allow-git=root github:romiluz13/unshade
+npm install -g unshade
 unshade --help
 ```
 
@@ -73,7 +73,7 @@ node bin/unshade.js look paveldogreat.github.io/WebGL-Fluid-Simulation
 npm test
 ```
 
-These are all the commands. Without installing, write `npx --allow-git=root github:romiluz13/unshade` in place of `unshade`.
+These are all the commands. Without installing, write `npx unshade` in place of `unshade`.
 
 | Command | What it does |
 |---|---|

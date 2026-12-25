@@ -24,21 +24,23 @@ test('the short count in the README hides no miss and no limit', () => {
   assert.match(text, /\(docs\/results\.md\)/);
 });
 
-test('beside the first command stand the rate, the time and what the flag does, and the first example is the one the command makes', () => {
+test('beside the first command stand the rate and the time, and the first example is the one the command makes', () => {
   const page = html(results), top = { page: page.slice(0, page.indexOf('<section')), readme: readFileSync('README.md', 'utf8').split('\n## ')[0] };
-  for (const [where, text] of Object.entries(top)) for (const said of [/6 of (the )?(10|ten) sites/, /--allow-git=root<?.*fetch/]) assert.match(text, said, where);
+  for (const [where, text] of Object.entries(top)) assert.match(text, /6 of (the )?(10|ten) sites/, where);
   for (const [where, text] of Object.entries(top)) assert.ok(text.includes(results.took), where);
   assert.equal(results.examples[0], 'fluid');
   assert.match(results.command, /WebGL-Fluid-Simulation$/);
 });
 
 test('one install line, the same on the page, in the README and in the skill, and what a run took is told in full', () => {
-  assert.equal(results.command, 'npx --allow-git=root github:romiluz13/unshade paveldogreat.github.io/WebGL-Fluid-Simulation');
+  assert.equal(results.command, 'npx unshade paveldogreat.github.io/WebGL-Fluid-Simulation');
   const page = html(results), text = readFileSync('README.md', 'utf8');
   assert.ok(page.includes(`<code id="command">${results.command}</code>`));
   assert.ok(text.includes(`\n${results.command}\n`));
   assert.ok(text.includes(results.cost));
-  assert.ok(readFileSync('skills/unshade/SKILL.md', 'utf8').includes('npx --allow-git=root github:romiluz13/unshade'));
+  const skill = readFileSync('skills/unshade/SKILL.md', 'utf8');
+  assert.ok(skill.includes('`npx unshade`'));
+  for (const [where, told] of Object.entries({ page, README: text, skill })) assert.doesNotMatch(told, /allow-git|github:romiluz13/, where);
   assert.ok(page.includes('href="https://github.com/romiluz13/unshade"'));
   assert.ok(page.includes('<meta property="og:image" content="https://romiluz13.github.io/unshade/share.jpg">'));
 });

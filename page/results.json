@@ -1,6 +1,6 @@
 {
   "name": "Unshade",
-  "command": "npx --allow-git=root github:romiluz13/unshade paveldogreat.github.io/WebGL-Fluid-Simulation",
+  "command": "npx unshade paveldogreat.github.io/WebGL-Fluid-Simulation",
   "tested": {
     "date": "25 December 2026",
     "version": "0.1.0, before its last corrections",

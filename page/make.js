@@ -140,7 +140,7 @@ export function html(results) {
 <div class="command"><code id="command">${esc(command)}</code><button type="button" id="copy">Copy</button></div>
 <p id="copied" role="status"></p>
 ${tested ? `<p class="odds"><strong>Same effect, different design on ${c.strict} of ${c.of} sites</strong> we picked before testing. Claude agents were the judges. <a href="#rate">See all ${WORDS[c.of]}</a></p>` : ''}
-<p>${esc(results.took)} You need Node 22.12 or newer, Git and Google Chrome, and Claude Code for the rebuild. <code>--allow-git=root</code> only lets npm fetch this one package from GitHub. <a href="${CODE}#install">How to install</a></p></div></header>
+<p>${esc(results.took)} You need Node 22.12 or newer, Git and Google Chrome, and Claude Code for the rebuild. <a href="${CODE}#install">How to install</a></p></div></header>
 
 ${results.examples.map((k, i) => example(k, i === 0)).join('\n')}
 
