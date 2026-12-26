@@ -53,3 +53,13 @@ test('one WebGPU renderer, many canvases: only the draws and the camera of the s
   has(first, 'Each frame takes 2 draws. 1 of them goes into 1 hidden buffer, 1 goes to the screen.');
   has(first, 'A perspective camera looks at the scene, with a view 30 degrees high.');
 });
+
+test('every canvas that --canvas is offered for can be studied', async () => {
+  const r = await look('no-size.html');
+  const offer = r.says.find((s) => s.includes('--canvas'));
+  const numbers = offer?.match(/\d+/g) ?? [];
+  assert.equal(numbers.length, 1, offer);
+  const again = await look('no-size.html', '--canvas', numbers[0]);
+  assert.equal(again.code, 0, again.error?.message);
+  has(again, 'The effect is drawn on a flat (2D) canvas, shown 300 by 200 pixels large.');
+});

@@ -45,7 +45,9 @@ export function factsOf(r) {
   if (r.down) add(group, `It is further down the page. It was filmed after scrolling down ${n(r.down)} pixels.`, 'down');
   if (r.pressed) add(group, r.pressed.left ? 'A start button was pressed, but it left the site, so the press was undone.' : 'A start button was pressed once to get in.', 'pressed');
   add(group, r.engine.name ? `It is made with ${r.engine.name}${r.engine.version ? `, release ${r.engine.version}` : ''}.` : `This tool recognised no 3D library on this canvas. It misses many, so the page may still use one.${r.engine.nearby ? ` ${r.engine.nearby} is on this page, but it was not seen drawing this canvas.` : ''}`, 'engine');
-  const others = r.canvases.map((c, i) => [c, i]).filter(([c]) => c.drawn && c.id !== r.target.id);
+  // One without a size, or beside the window, cannot be filmed, so --canvas is not offered for it.
+  const canBeShown = (c) => c.width > 0 && c.height > 0 && c.left < r.view.width && c.left + c.width > 0 && c.top + c.height > 0;
+  const others = r.canvases.map((c, i) => [c, i]).filter(([c]) => c.drawn && c.id !== r.target.id && canBeShown(c));
   if (others.length) add(group, others.length === 1 ? `One more canvas on the page drew something. This report leaves it out. Use --canvas ${others[0][1] + 1} to study it.` : `${n(others.length)} more canvases on the page drew something. This report leaves them out. Use --canvas with ${list(others.map(([, i]) => String(i + 1))).replace(/ and (?=\d+$)/, ' or ')} to study one.`, ...others.map(([, i]) => `canvases/${i}`));
   if (/^(Orthographic|Perspective)Camera$/.test(r.camera?.type)) add(group, /Ortho/.test(r.camera.type) ? 'A flat camera looks at the scene, without perspective.' : `A perspective camera looks at the scene${r.camera.fov ? `, with a view ${n(r.camera.fov)} degrees high` : ''}.`, 'camera');
 

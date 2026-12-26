@@ -3,7 +3,7 @@ const value = (name, causes, more) => ({ name, type: 'float', causes, min: 0, ma
 export const recording = () => ({
   address: 'https://their-studio.example/', title: '<script>alert(1)</script> Kites', clock: 'virtual',
   starts: { rest: 9000, rest2: 9000, mouse: 9000, scroll: 9000 }, view: { width: 1280, height: 800 }, pressed: null, down: 0, screens: 1, notSeen: [],
-  canvases: [{ id: 'c1', kind: 'webgl2', drawn: 181, top: 0 }, { id: 'c2', kind: '2d', drawn: 40, top: 900 }, { id: 'c3', kind: '2d', drawn: 0, top: 0 }],
+  canvases: [['c1', 'webgl2', 181, 0], ['c2', '2d', 40, 900], ['c3', '2d', 0, 0]].map(([id, kind, drawn, top]) => ({ id, kind, drawn, top, left: 0, width: 1280, height: 640 })),
   target: { id: 'c1', kind: 'webgl2', drawn: 181, shown: { x: 0, y: 0, width: 1280, height: 640 } },
   engine: { name: 'three.js', version: '170', toneMapping: 4, exposure: 1 }, uncompared: [], alike: ['scroll'], draws: { rest: 4, mouse: 4, scroll: 4 }, frames: 181,
   programs: [
