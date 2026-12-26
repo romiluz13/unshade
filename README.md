@@ -4,7 +4,13 @@
 
 [![Tests](https://github.com/romiluz13/unshade/actions/workflows/test.yml/badge.svg)](https://github.com/romiluz13/unshade/actions/workflows/test.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-0a6248)](LICENSE) [![Node 22.12 or newer](https://img.shields.io/badge/node-22.12%20or%20newer-0a6248)](#install)
 
-[![Two pages filmed under the same mouse path. Left, coloured smoke on black. Right, the same swirls as molten glaze, beside a paper notebook with a headline.](docs/same-mouse.webp)](https://romiluz13.github.io/unshade/)
+<!-- The still is the first frame of the film: webpmux -get frame 1 docs/same-mouse.webp -o docs/same-mouse-still.webp -->
+<a href="https://romiluz13.github.io/unshade/">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/romiluz13/unshade/main/docs/same-mouse-still.webp">
+  <img src="docs/same-mouse.webp" alt="Two pages filmed under the same mouse path. Left, coloured smoke on black. Right, the same swirls as molten glaze, beside a paper notebook with a headline.">
+</picture>
+</a>
 
 *The same mouse on two pages. Left: [WebGL Fluid Simulation](https://github.com/PavelDoGreat/WebGL-Fluid-Simulation) by Pavel Dobryakov (MIT). Right: the page Claude Code wrote after Unshade had measured the left one. **[Drag it yourself](https://romiluz13.github.io/unshade/).***
 

@@ -1,6 +1,6 @@
 {
   "name": "unshade",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "See how a 3D website was made, and get a small working rebuild of the effect with new content.",
   "type": "module",
   "license": "MIT",
