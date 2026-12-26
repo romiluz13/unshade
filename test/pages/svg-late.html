@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>A logo, and a canvas that comes later</title>
+<svg viewBox="0 0 10 10" width="600" height="300"><circle r="4" cx="5" cy="5"/></svg>
+<script>
+// The canvas is made only past the date the recorder's own clock starts at, so only real time shows it.
+if (Date.now() > Date.UTC(2026, 0, 2)) {
+  const canvas = document.body.appendChild(Object.assign(document.createElement('canvas'), { width: 600, height: 300 }));
+  const pen = canvas.getContext('2d');
+  const draw = (t = 0) => { pen.fillStyle = `hsl(${t / 10 % 360} 70% 50%)`; pen.fillRect(0, 0, 600, 300); requestAnimationFrame(draw); };
+  requestAnimationFrame(draw);
+}
+</script>

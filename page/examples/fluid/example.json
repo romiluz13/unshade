@@ -8,7 +8,7 @@
   "alt": "Film of the original: glowing coloured smoke follows a mouse across a black screen."
  },
  "judged": "Three Claude agents who had not built it and were not told which side was the original called it the same effect. Another one, asked about the design, called it a different design.",
- "rebuild": "The same fluid as molten kiln glaze. This page drags it until you do. Press and drag.",
+ "rebuild": "The same fluid as molten kiln glaze. This page drags it while you do not. Press and drag.",
  "drag": true,
  "film": [
   "film/1.jpg",

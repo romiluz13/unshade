@@ -142,14 +142,28 @@ test('on a phone each running rebuild is large enough to play with, and a swipe 
     assert.ok(await at() > before + 100, `${nth}: the page stayed at ${before}`);
   }
   // The browser took that swipe away from the fluid. Colour fades within seconds, so what is there later was poured later.
+  // The picture is of the canvas itself: a part of the page cut out by numbers can miss it and see the light page instead.
+  const brightest = async () => {
+    const { inside } = await show(0);
+    const shot = await (await inside.$('canvas')).screenshot({ encoding: 'base64' });
+    return page.evaluate(async (data) => {
+      const m = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob()), c = new OffscreenCanvas(m.width, m.height).getContext('2d');
+      c.drawImage(m, 0, 0);
+      return c.getImageData(0, 0, m.width, m.height).data.reduce((most, v, i) => (i % 4 < 3 ? Math.max(most, v) : most), 0);
+    }, shot);
+  };
+  const wait = () => new Promise((ok) => setTimeout(ok, 12000));
+  // The demo must be on screen while we wait: the page drags only what is seen.
+  await show(0);
+  await wait();
+  const swiped = await brightest();
+  assert.ok(swiped > 150, `the demo is dark after a swipe: ${swiped}`);
   const { box } = await show(0);
-  await new Promise((ok) => setTimeout(ok, 12000));
-  const poured = await page.evaluate(async (data) => {
-    const m = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob()), c = new OffscreenCanvas(m.width, m.height).getContext('2d');
-    c.drawImage(m, 0, 0);
-    return c.getImageData(0, 0, m.width, m.height).data.reduce((most, v, i) => (i % 4 < 3 ? Math.max(most, v) : most), 0);
-  }, await page.screenshot({ encoding: 'base64', clip: { x: box.x, y: box.y + box.height / 2 + await at(), width: box.width, height: box.height / 2 - 4 } }));
-  assert.ok(poured > 150, `the demo is dark after a swipe: ${poured}`);
+  await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height * 0.7 }] });
+  await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await wait();
+  const tapped = await brightest();
+  assert.ok(tapped > 150, `the demo is dark after a tap: ${tapped}`);
 });
 
 test('the wheel over a running rebuild scrolls the page', async (t) => {

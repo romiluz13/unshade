@@ -350,7 +350,7 @@ async function pickTarget(v, room, start, wanted, first) {
   const all = await v.canvases();
   if (wanted > all.length) throw new Trouble('not-there', all.length === 1 ? 'There is 1 canvas on it.' : `There are ${all.length} canvases on it.`);
   const list = wanted ? [all[wanted - 1]] : first ? all.filter((c) => c.id === first.id) : usable(all).sort((a, b) => area(b) - area(a)).slice(0, 6);
-  if (!list.length) throw await nothing(v);
+  if (!list.length) throw await nothing(v, v.pressed && `The button "${v.pressed.text}" was pressed, and what drew then was gone before it could be filmed.`);
   if (list.length > 1) {
     const look = async () => { const out = []; for (const c of list) { const clip = await v.only(c.id); out.push([clip, await v.shot(clip, 'png')]); } return out; };
     const first = await look();
@@ -471,7 +471,7 @@ export async function record(url, out, { canvas, click, allow, own = false, tell
     if (first.trouble) {
       const { found, notSeen } = first.trouble;
       // Real time is worth a try only if something might still draw.
-      const hopeless = !found.silentCanvas && (found.video || found.css3d || found.svg || notSeen.length);
+      const hopeless = !found.silentCanvas && (found.video || found.css3d || notSeen.length);
       if (!virtual || own || hopeless || first.trouble.kind === 'blocked') throw first.trouble;
       await chrome.close();
       return await record(url, out, { canvas, click, allow, tell, limits, virtual: false });

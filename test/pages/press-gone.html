@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>Gone after the press</title>
+<button>Start</button>
+<script>
+// What the button starts is taken away again before it can be filmed.
+document.querySelector('button').addEventListener('click', () => {
+  const canvas = document.body.appendChild(Object.assign(document.createElement('canvas'), { width: 600, height: 300 }));
+  const pen = canvas.getContext('2d');
+  const draw = (t = 0) => { pen.fillStyle = `hsl(${t / 10 % 360} 70% 50%)`; pen.fillRect(0, 0, 600, 300); requestAnimationFrame(draw); };
+  requestAnimationFrame(draw);
+  setTimeout(() => canvas.remove(), 4000);
+}, { once: true });
+</script>

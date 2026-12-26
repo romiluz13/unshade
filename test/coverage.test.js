@@ -99,5 +99,15 @@ test('a page drawn in SVG is told apart, a small sign is not', async () => {
   assert.deepEqual([drawn.code, icon.code], [14, 14]);
   assert.match(drawn.error.message, /There is a drawing made with SVG, not drawn on a canvas\./);
   assert.doesNotMatch(icon.error.message, /SVG/);
-  assert.equal(drawn.err.match(/Opening the page/g).length, 1, 'nothing more can come, so it is not visited again in real time');
+});
+
+test('a large SVG does not stop the visit in real time, which may still show a canvas', async () => {
+  assert.equal((await look('svg-late.html')).code, 0);
+});
+
+test('what a pressed button started and took away again is not answered with advice to press it', async () => {
+  const { code, error } = await look('press-gone.html');
+  assert.equal(code, 14);
+  assert.match(error.message, /The button "start" was pressed, and what drew then was gone/i);
+  assert.doesNotMatch(error.next, /If the effect starts after a button/);
 });

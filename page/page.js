@@ -12,10 +12,11 @@ for (const picture of document.querySelectorAll('img[data-films]')) {
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) play();
 }
 
-// An effect that needs a drag shows nothing by itself. The page drags it until the visitor does.
+// An effect that needs a drag shows nothing by itself. The page drags it whenever the visitor does not.
 for (const frame of document.querySelectorAll('iframe[data-drag]')) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) break;
-  let seen = false, taken = false, near = false, canvas = null, held = false;
+  // The visitor's finger or mouse stops the page's drag, and a while after they let go it starts again: the colour fades.
+  let seen = false, resume = 0, near = false, canvas = null, held = false;
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { threshold: 0.3 }).observe(frame);
   const start = () => {
     const found = frame.contentDocument?.querySelector('canvas');
@@ -26,16 +27,22 @@ for (const frame of document.querySelectorAll('iframe[data-drag]')) {
     // The effect follows one pointer only, so the page lets go while the visitor's is over it.
     canvas.addEventListener('pointermove', (e) => { if (e.isTrusted) near = true; }, true);
     canvas.addEventListener('pointerleave', (e) => { if (e.isTrusted) near = false; });
-    frame.contentWindow.addEventListener('pointerdown', (e) => { if (e.isTrusted) taken = true; }, true);
+    frame.contentWindow.addEventListener('pointerdown', (e) => {
+      if (!e.isTrusted) return;
+      resume = Infinity;
+      if (held) send('pointerup', e.clientX, e.clientY);
+      held = false;
+    }, true);
+    frame.contentWindow.addEventListener('pointerup', (e) => { if (e.isTrusted) resume = performance.now() + 4000; }, true);
     // A swipe that scrolls the page starts on the canvas, and then the browser takes it away. That was no drag.
-    frame.contentWindow.addEventListener('pointercancel', (e) => { if (e.isTrusted) taken = near = held = false; }, true);
+    frame.contentWindow.addEventListener('pointercancel', (e) => { if (e.isTrusted) { resume = 0; near = held = false; } }, true);
   };
   const send = (type, x, y) => canvas.dispatchEvent(new frame.contentWindow.PointerEvent(type, { bubbles: true, pointerId: 99, clientX: x, clientY: y }));
   frame.addEventListener('load', start);
   start();
   const drag = (ms) => {
     requestAnimationFrame(drag);
-    if (taken || !canvas || !(seen || held)) return;
+    if (ms < resume || !canvas || !(seen || held)) return;
     const { left, top, width, height } = canvas.getBoundingClientRect(), t = ms / 1000, x = left + width * (0.5 + 0.34 * Math.sin(t * 1.1)), y = top + height * (0.5 + 0.3 * Math.sin(t * 1.7 + 1)), stroke = t % 2.4 < 1.6 && seen && !near;
     if (stroke !== held) send(stroke ? 'pointerdown' : 'pointerup', x, y); else if (held) send('pointermove', x, y);
     held = stroke;
