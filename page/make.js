@@ -156,7 +156,7 @@ ${results.truth ? truthSection(results.truth) : ''}
 
 <section class="unseen" aria-labelledby="limits"><h2 id="limits">What it cannot do</h2><ul>
 <li>It cannot get past logins or checks for humans, and does not try.</li>
-<li>It measures canvases drawn with WebGL and WebGPU, and only films a flat (2D) one. Not covered: 3D made with CSS, SVG, video, a canvas drawn in a worker, and a frame from another site. When it finds no canvas it can read, it names which of these it met.</li>
+<li>It measures canvases drawn with WebGL and WebGPU, and only films a flat (2D) one. Not covered: 3D made with CSS, SVG, video, a canvas drawn in a worker, and a frame from another site. When it finds no canvas it can read, it names which of these it met. Small ones, such as an SVG icon, are left out.</li>
 <li>It watches a few seconds. An effect that comes later, or after more than one click, is not in the report.</li>
 <li>It explains what the page told the graphics card, not the page's own scripts.</li>
 <li>It tells you which values were different in the visit with the mouse. It cannot prove that the mouse was the reason.</li>

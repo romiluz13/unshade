@@ -50,7 +50,7 @@ You need:
 - [Google Chrome](https://www.google.com/chrome/).
 - [Claude Code](https://code.claude.com), signed in, for the rebuild. It runs on your own plan. Without it you still get the measurements and the film.
 
-**Try it without installing.** Put any 3D website in place of the example:
+**Try it without installing.** Put the address of another 3D website in place of the example:
 
 ```sh
 npx unshade paveldogreat.github.io/WebGL-Fluid-Simulation
@@ -153,7 +153,7 @@ The reasons are in [three short decision records](docs/adr), the words in the [g
 ## What it cannot do
 
 - Get past logins or checks for humans. It does not try.
-- Read everything on a page. It measures canvases drawn with WebGL and WebGPU, and only films a flat (2D) one. Not covered: 3D made with CSS, SVG, video, a canvas drawn in a worker, and a frame from another site. When it finds no canvas it can read, it names which of these it met.
+- Read everything on a page. It measures canvases drawn with WebGL and WebGPU, and only films a flat (2D) one. Not covered: 3D made with CSS, SVG, video, a canvas drawn in a worker, and a frame from another site. When it finds no canvas it can read, it names which of these it met. Small ones, such as an SVG icon, are left out.
 - See an effect that comes after its few seconds of watching, or after more than one click.
 - Explain the page's own scripts. It explains what reached the graphics card.
 - Prove a cause. It tells you that a value was different in the visit with the mouse. On a page that makes random numbers of its own, that can be chance.

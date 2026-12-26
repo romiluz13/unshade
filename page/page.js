@@ -27,14 +27,15 @@ for (const frame of document.querySelectorAll('iframe[data-drag]')) {
     canvas.addEventListener('pointermove', (e) => { if (e.isTrusted) near = true; }, true);
     canvas.addEventListener('pointerleave', (e) => { if (e.isTrusted) near = false; });
     frame.contentWindow.addEventListener('pointerdown', (e) => { if (e.isTrusted) taken = true; }, true);
+    // A swipe that scrolls the page starts on the canvas, and then the browser takes it away. That was no drag.
+    frame.contentWindow.addEventListener('pointercancel', (e) => { if (e.isTrusted) taken = near = held = false; }, true);
   };
   const send = (type, x, y) => canvas.dispatchEvent(new frame.contentWindow.PointerEvent(type, { bubbles: true, pointerId: 99, clientX: x, clientY: y }));
   frame.addEventListener('load', start);
   start();
   const drag = (ms) => {
-    if (taken) return;
     requestAnimationFrame(drag);
-    if (!canvas || !(seen || held)) return;
+    if (taken || !canvas || !(seen || held)) return;
     const { left, top, width, height } = canvas.getBoundingClientRect(), t = ms / 1000, x = left + width * (0.5 + 0.34 * Math.sin(t * 1.1)), y = top + height * (0.5 + 0.3 * Math.sin(t * 1.7 + 1)), stroke = t % 2.4 < 1.6 && seen && !near;
     if (stroke !== held) send(stroke ? 'pointerdown' : 'pointerup', x, y); else if (held) send('pointermove', x, y);
     held = stroke;

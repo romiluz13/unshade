@@ -109,6 +109,7 @@ test('what is not covered is named wherever the tool is described, and nothing c
     assert.match(text, /WebGL and WebGPU/, where);
     assert.match(text, /Not covered: 3D made with CSS, SVG, video, a canvas drawn in a worker, and a frame from another site\./, where);
     assert.match(text, /shader code, with comments and long names removed/, where);
+    if (/which of these it met/.test(text)) assert.match(text, /which of these it met\. Small ones, such as an SVG icon, are left out\./, where);
     assert.doesNotMatch(text, /\b(any|all|every) (3D |web )*technolog|\bthe first (tool|to)\b|never (the|someone's) art, code or models/i, where);
   }
 });
@@ -140,6 +141,15 @@ test('on a phone each running rebuild is large enough to play with, and a swipe 
     await client.send('Input.synthesizeScrollGesture', { x: box.x + box.width / 2, y: box.y + box.height * 0.7, yDistance: -200, gestureSourceType: 'touch' });
     assert.ok(await at() > before + 100, `${nth}: the page stayed at ${before}`);
   }
+  // The browser took that swipe away from the fluid. Colour fades within seconds, so what is there later was poured later.
+  const { box } = await show(0);
+  await new Promise((ok) => setTimeout(ok, 12000));
+  const poured = await page.evaluate(async (data) => {
+    const m = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob()), c = new OffscreenCanvas(m.width, m.height).getContext('2d');
+    c.drawImage(m, 0, 0);
+    return c.getImageData(0, 0, m.width, m.height).data.reduce((most, v, i) => (i % 4 < 3 ? Math.max(most, v) : most), 0);
+  }, await page.screenshot({ encoding: 'base64', clip: { x: box.x, y: box.y + box.height / 2 + await at(), width: box.width, height: box.height / 2 - 4 } }));
+  assert.ok(poured > 150, `the demo is dark after a swipe: ${poured}`);
 });
 
 test('the wheel over a running rebuild scrolls the page', async (t) => {

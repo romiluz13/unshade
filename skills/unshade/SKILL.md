@@ -55,7 +55,7 @@ After `check`, `rebuild` holds `finished`, `checks`, `notes`, `rounds` (how many
 | 11 | the page did not load |
 | 12 | the page wants a login or proof of a human; do not try to get past it |
 | 13 | it took too long |
-| 14 | no canvas that draws; the message names CSS 3D, SVG or video when it met one |
+| 14 | no canvas that draws; the message names CSS 3D, video or a large SVG when it met one |
 | 15 | 3D that this tool cannot read, such as a frame from another site |
 | 16, 17, 18 | Claude Code is missing, stopped, or could not be locked in (`unshade ADDRESS` only) |
 | 19 | the rebuild did not pass |
