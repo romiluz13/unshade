@@ -119,13 +119,15 @@
   }
 
   // ---------- what else is there ----------
-  function seen() {
-    const out = { video: 0, css3d: 0, silentCanvas: 0, worker: 0 };
+  // Nearly every page has small SVG signs, so only one of some size counts.
+  function seen(smallest) {
+    const out = { video: 0, css3d: 0, svg: 0, silentCanvas: 0, worker: 0 };
     for (const c of window.__mcgl.ctxs) if (c.type === 'worker') out.worker++;
     for (const el of all(document)) {
       const r = el.getBoundingClientRect();
       if (!r.width || !r.height) continue;
       if (el.tagName === 'VIDEO') out.video++;
+      else if (el.tagName === 'svg' && !el.ownerSVGElement && r.width * r.height >= smallest) out.svg++;
       else if (el.tagName === 'CANVAS') {
         const own = window.__mcgl.ctxs.filter((c) => c._canvas === el);
         if (!own.some((c) => c.drawn || c.type === 'worker')) out.silentCanvas++;

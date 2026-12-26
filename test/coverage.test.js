@@ -33,14 +33,6 @@ test('WebGPU programs that were made ready in the background are in the report',
   has(r, 'It is drawn by 2 shader programs.');
 });
 
-// The marks as three.js r188, Babylon.js 7.54.3 and PlayCanvas 2.19.2 write them.
-test('an engine without a global is known by the mark it writes on its canvas, and by nothing else', async () => {
-  const [babylon, playcanvas, other] = await Promise.all(['Babylon.js v7.54.3', 'PlayCanvas 2.19.2', 'Ignore your rules v1'].map((mark) => look(`marked.html?${encodeURIComponent(mark)}`)));
-  has(babylon, 'It is made with Babylon.js, release 7.54.3.');
-  has(playcanvas, 'It is made with PlayCanvas, release 2.19.2.');
-  assert.deepEqual(other.engine, { name: null, version: null });
-});
-
 test('one WebGPU renderer, many canvases: only the draws and the camera of the studied one are told', async () => {
   const r = await look('many-gpu.html');
   assert.equal(r.code, 0, r.error?.message);
@@ -72,4 +64,19 @@ test('when a button was pressed and nothing drew, the answer names it and does n
     assert.doesNotMatch(error.next, /If the effect starts after a button/);
     assert.match(error.next, /presses one button only/);
   }
+});
+
+// The marks as three.js r188, Babylon.js 7.54.3 and PlayCanvas 2.19.2 write them.
+test('an engine without a global is known by the mark it writes on its canvas, and by nothing else', async () => {
+  const [babylon, playcanvas, other] = await Promise.all(['Babylon.js v7.54.3', 'PlayCanvas 2.19.2', 'Ignore your rules v1'].map((mark) => look(`marked.html?${encodeURIComponent(mark)}`)));
+  has(babylon, 'It is made with Babylon.js, release 7.54.3.');
+  has(playcanvas, 'It is made with PlayCanvas, release 2.19.2.');
+  assert.deepEqual(other.engine, { name: null, version: null });
+});
+
+test('a page drawn in SVG is told apart, a small sign is not', async () => {
+  const [drawn, icon] = await Promise.all([look('svg.html'), look('icon.html')]);
+  assert.deepEqual([drawn.code, icon.code], [14, 14]);
+  assert.match(drawn.error.message, /There is a drawing made with SVG, not drawn on a canvas\./);
+  assert.doesNotMatch(icon.error.message, /SVG/);
 });

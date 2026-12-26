@@ -175,8 +175,8 @@ async function visit(browser, url, { virtual, collect, allow, limit }) {
     place,
     // What is on the page besides canvases that draw, in every frame that can be read, and how many frames cannot.
     async seen() {
-      const sum = { video: 0, css3d: 0, silentCanvas: 0, worker: 0, foreign: 0 };
-      for (const one of await everywhere((f) => f.evaluate(() => window.__unshade.seen()))) for (const [k, n] of Object.entries(one ?? {})) sum[k] += n;
+      const sum = { video: 0, css3d: 0, svg: 0, silentCanvas: 0, worker: 0, foreign: 0 };
+      for (const one of await everywhere((f) => f.evaluate((least) => window.__unshade.seen(least), SMALLEST))) for (const [k, n] of Object.entries(one ?? {})) sum[k] += n;
       for (const f of frames()) for (const child of f.childFrames()) {
         if (ours(child)) continue;
         const box = await place(child).catch(() => null);
@@ -231,6 +231,7 @@ async function nothing(v, detail) {
     seen.foreign && 'Part of the page is a frame from another site, which this tool cannot read.',
     seen.video && 'There is a video, which is not 3D that can be read.',
     seen.css3d && 'There is 3D made with CSS, not drawn on a canvas.',
+    seen.svg && 'There is a drawing made with SVG, not drawn on a canvas.',
     seen.silentCanvas && 'There is a canvas, but it never drew.',
   ].filter(Boolean).join(' ');
   const far = !detail && v.screens > 1 ? ` We looked ${v.screens} screens down the page.` : '';
