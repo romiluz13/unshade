@@ -1,17 +1,17 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, readdirSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { factsOf } from '../src/facts.js';
 import { record } from '../src/record.js';
 import { pinkIn } from './helpers/picture.js';
 import { between, site } from './helpers/site.js';
+import { temp } from './helpers/temp.js';
 
 let pages;
 before(async () => { pages = await site(); });
 after(() => pages.close());
-const folder = () => mkdtempSync(path.join(tmpdir(), 'unshade-truth-'));
+const folder = () => temp('truth');
 const look = async (name, options) => {
   const out = folder(), r = await record(`${pages.url}/${name}`, out, options), told = factsOf(r);
   return { r, out, all: told.facts.map((f) => f.says).join('\n'), unseen: told.unseen.join('\n') };

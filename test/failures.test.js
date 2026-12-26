@@ -1,11 +1,11 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { openBrowser } from '../src/browser.js';
 import { record } from '../src/record.js';
+import { temp } from './helpers/temp.js';
 
 // A small server of bad pages.
 const html = (body) => ({ body: `<!doctype html><title>x</title><body>${body}` });
@@ -34,7 +34,7 @@ before(async () => {
   url = `http://127.0.0.1:${server.address().port}`;
 });
 after(() => { server.closeAllConnections(); server.close(); });
-const out = () => mkdtempSync(path.join(tmpdir(), 'unshade-fail-'));
+const out = () => temp('fail');
 const fails = (where, kind, code, options) => assert.rejects(record(url + where, out(), options), (e) => { assert.deepEqual([e.kind, e.code], [kind, code], `${where}: ${e.message}`); assert.ok(e.next); return true; });
 
 test('pages that refuse, want a login or a proof of being human are named as such', async () => {
@@ -52,7 +52,8 @@ test('a page that never answers ends in time', async () => {
 test('a page that floods the recorder ends with that reason, never in a hang', async () => {
   const began = Date.now();
   await assert.rejects(record(`${url}/flood`, out(), { limits: { trace: 5e6 } }), (e) => e.kind === 'timed-out' && /more than this tool can record/.test(e.message));
-  assert.ok(Date.now() - began < 90000, `${Date.now() - began} ms`);
+  // GitHub's Mac runner has needed 102 s.
+  assert.ok(Date.now() - began < 180000, `${Date.now() - began} ms`);
 });
 
 test('without Chrome the first line says so', async () => {

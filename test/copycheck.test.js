@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { checkCopies } from '../src/copycheck.js';
+import { temp } from './helpers/temp.js';
 
 // A shader and a script of our own, playing the part of the captured ones.
 const THEIRS = `uniform float uSwell; varying vec2 vPlace; uniform vec3 uDeep;
@@ -19,7 +19,7 @@ const MODEL = Buffer.from('glTF pretend model');
 const line = THEIRS.replace(/\n/g, ' ');
 
 function place() {
-  const base = mkdtempSync(path.join(tmpdir(), 'unshade-copy-'));
+  const base = temp('copy');
   const recording = path.join(base, 'recording'), rebuild = path.join(base, 'rebuild');
   mkdirSync(path.join(recording, 'shaders'), { recursive: true });
   mkdirSync(path.join(recording, 'scripts'));

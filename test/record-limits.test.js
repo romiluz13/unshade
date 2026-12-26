@@ -1,18 +1,18 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, readdirSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { record } from '../src/record.js';
 import { site } from './helpers/site.js';
+import { temp } from './helpers/temp.js';
 
 let pages;
 before(async () => { pages = await site(); });
 after(() => pages.close());
 
 test('models and pictures stay a hash and a size, and nothing the page names becomes a file name', async () => {
-  const out = mkdtempSync(path.join(tmpdir(), 'unshade-record-'));
+  const out = temp('record');
   const r = await record(`${pages.url}/limits.html`, out);
   const files = readdirSync(out, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => path.relative(out, path.join(f.parentPath, f.name)));
   for (const f of files) assert.match(f, /^(recording\.json|film\/(rest|mouse|quick|scroll)-\d\d\.jpg|film\/sheet(-quick|-scroll)?\.jpg|shaders\/\d+\.(vert|frag|wgsl)|scripts\/\d+\.js)$/);

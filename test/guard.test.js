@@ -1,16 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { askClaude } from '../src/agent.js';
 import { sealWork, sweepWork } from '../src/workfolder.js';
+import { temp } from './helpers/temp.js';
 
 const guard = path.resolve('src/guard.js');
 
 function place() {
-  const base = mkdtempSync(path.join(tmpdir(), 'unshade-guard-'));
+  const base = temp('guard');
   const work = path.join(base, 'work');
   mkdirSync(path.join(work, 'rebuild'), { recursive: true });
   writeFileSync(path.join(base, 'secret.txt'), 'private');
@@ -94,7 +94,7 @@ test('a guard that cannot leave its mark stops the call, and a refusal is still 
 });
 
 test('the guard runs in a folder with any name', async () => {
-  const work = path.join(mkdtempSync(path.join(tmpdir(), 'unshade-guard-')), 'it\'s $HOME `x` "y"');
+  const work = path.join(temp('guard'), 'it\'s $HOME `x` "y"');
   mkdirSync(work);
   const plan = path.join(work, 'plan.json');
   writeFileSync(plan, '[{}]');

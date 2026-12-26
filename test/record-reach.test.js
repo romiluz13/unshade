@@ -1,15 +1,14 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { record } from '../src/record.js';
 import { site } from './helpers/site.js';
+import { temp } from './helpers/temp.js';
 
 let pages;
 before(async () => { pages = await site(); });
 after(() => pages.close());
-const folder = () => mkdtempSync(path.join(tmpdir(), 'unshade-record-'));
+const folder = () => temp('record');
 
 test('3D further down the page: every drawing canvas is listed with its position, and the first is recorded', async () => {
   const r = await record(`${pages.url}/further-down.html`, folder());

@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { counts, full, html, make, PLACES, short, withResults } from '../page/make.js';
+import { temp } from './helpers/temp.js';
 
 const results = JSON.parse(readFileSync('page/results.json', 'utf8'));
 
@@ -83,7 +83,7 @@ test('the truth check is told the same in both places, and its counts are those 
 });
 
 test('the written page has every file it asks for, and nothing recorded but the film', () => {
-  const out = make(mkdtempSync(path.join(tmpdir(), 'unshade-page-')));
+  const out = make(temp('page'));
   const page = readFileSync(path.join(out, 'index.html'), 'utf8');
   for (const [, from] of page.matchAll(/(?:src|href)="((?!https?:|data:|#)[^"]+)"/g)) assert.ok(existsSync(path.join(out, from)), from);
   assert.ok(existsSync(path.join(out, 'share.jpg')));

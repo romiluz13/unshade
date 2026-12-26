@@ -20,6 +20,11 @@ test('the old name is gone from every tracked file and file name', () => {
   assert.deepEqual(tracked.filter((f) => old.test(f) || (text(f) && old.test(readFileSync(f, 'utf8')))), []);
 });
 
+test('tests make temporary folders only through the helper that removes them', () => {
+  const own = ['test/helpers/temp.js', 'test/repository.test.js'];
+  assert.deepEqual(tracked.filter((f) => /^test\/.*\.js$/.test(f) && !own.includes(f) && /mkdtemp/.test(readFileSync(f, 'utf8'))), []);
+});
+
 test('nothing recorded from a site is tracked, by folder or by fingerprint', () => {
   const allowed = /^(\.github|bin|docs|skills|src|starter|test|page)\/|^[^/]+$/;
   assert.deepEqual(tracked.filter((f) => !allowed.test(f)), []);

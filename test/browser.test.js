@@ -1,15 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { findChrome, openBrowser } from '../src/browser.js';
+import { temp } from './helpers/temp.js';
 
 // Chrome starts an updater and a crash handler of its own. They inherit its output and live on after it.
 test('the command ends when Chrome has closed, even if something Chrome started is still running', { timeout: 60000 }, async () => {
-  const wrapper = path.join(mkdtempSync(path.join(tmpdir(), 'unshade-left-')), 'chrome');
+  const wrapper = path.join(temp('left'), 'chrome');
   writeFileSync(wrapper, `#!/bin/sh\nsleep 40 &\nexec "${findChrome()}" "$@"\n`, { mode: 0o755 });
   const child = spawn(process.execPath, ['--input-type=module', '-e', "const { openBrowser } = await import('./src/browser.js'); const c = await openBrowser(); await c.close(); console.log('closed');"], { env: { ...process.env, CHROME_PATH: wrapper } });
   let closed = 0;
@@ -49,7 +49,7 @@ test('Ctrl-C leaves no profile and no Chrome behind', { timeout: 60000 }, async 
 
 test('Ctrl-C while Chrome is still starting leaves no profile either', { timeout: 60000 }, async () => {
   for (const wait of [0, 150, 350]) {
-    const TMPDIR = mkdtempSync(path.join(tmpdir(), 'unshade-early-')), ours = () => readdirSync(TMPDIR).filter((f) => f.startsWith('unshade-browser-'));
+    const TMPDIR = temp('early'), ours = () => readdirSync(TMPDIR).filter((f) => f.startsWith('unshade-browser-'));
     const r = run('await openBrowser(); setInterval(() => {}, 1000);', { TMPDIR });
     while (!ours().length) await new Promise((ok) => setTimeout(ok, 5));
     await new Promise((ok) => setTimeout(ok, wait));
@@ -62,7 +62,7 @@ test('Ctrl-C while Chrome is still starting leaves no profile either', { timeout
 
 // Chrome's helpers live on for a moment after it was killed, and one that is still starting makes the folder again.
 test('Ctrl-C also ends what Chrome had started, so the profile does not come back', { timeout: 60000 }, async () => {
-  const TMPDIR = mkdtempSync(path.join(tmpdir(), 'unshade-back-')), wrapper = path.join(TMPDIR, 'chrome');
+  const TMPDIR = temp('back'), wrapper = path.join(TMPDIR, 'chrome');
   writeFileSync(wrapper, `#!/bin/sh\nfor a in "$@"; do case "$a" in --user-data-dir=*) p="\${a#*=}";; esac; done\n(for i in $(seq 200); do mkdir -p "$p"; sleep 0.05; done) >/dev/null 2>&1 &\nexec "${findChrome()}" "$@"\n`, { mode: 0o755 });
   const r = run(`${PROFILE} setInterval(() => {}, 1000);`, { TMPDIR, CHROME_PATH: wrapper });
   while (!r.out()) await new Promise((ok) => setTimeout(ok, 20));
@@ -73,7 +73,7 @@ test('Ctrl-C also ends what Chrome had started, so the profile does not come bac
 });
 
 test('without Chrome no folder is made', async () => {
-  const TMPDIR = mkdtempSync(path.join(tmpdir(), 'unshade-none-'));
+  const TMPDIR = temp('none');
   await run('await openBrowser();', { TMPDIR, CHROME_PATH: '/nowhere/chrome' }).end;
   assert.deepEqual(readdirSync(TMPDIR).filter((f) => f.startsWith('unshade-')), []);
 });
@@ -103,7 +103,7 @@ test('a browser opened for one address reaches nothing else, not even over a soc
 
 // Under heavy load Chrome has died within milliseconds of being started.
 const dying = (times) => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'unshade-dying-')), wrapper = path.join(dir, 'chrome');
+  const dir = temp('dying'), wrapper = path.join(dir, 'chrome');
   writeFileSync(wrapper, `#!/bin/sh\necho x >> "${dir}/tries"\n[ $(wc -l < "${dir}/tries") -le ${times} ] && kill -9 $$\nexec "${findChrome()}" "$@"\n`, { mode: 0o755 });
   return wrapper;
 };
@@ -111,7 +111,7 @@ test('a Chrome that dies as it starts gets a second try, and then it is said in 
   const once = run("const c = await openBrowser(); await c.close(); console.log('closed');", { CHROME_PATH: dying(1) });
   assert.equal(await once.end, 0);
   assert.match(once.out(), /closed/);
-  const TMPDIR = mkdtempSync(path.join(tmpdir(), 'unshade-never-'));
+  const TMPDIR = temp('never');
   const never = run("await openBrowser().catch((e) => console.log(e.kind, e.code, e.message));", { CHROME_PATH: dying(9), TMPDIR });
   assert.equal(await never.end, 0);
   assert.match(never.out(), /^no-start 10 Chrome was found, but it did not start\./);

@@ -1,15 +1,15 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, statSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { statSync } from 'node:fs';
 import path from 'node:path';
 import { record } from '../src/record.js';
 import { site, slowServer } from './helpers/site.js';
+import { temp } from './helpers/temp.js';
 
 let pages, far;
 before(async () => { [pages, far] = await Promise.all([site(), slowServer(150)]); });
 after(() => Promise.all([pages.close(), far.close()]));
-const folder = () => mkdtempSync(path.join(tmpdir(), 'unshade-record-'));
+const folder = () => temp('record');
 
 test('a loading screen is waited out, and a program that only runs while dragging is found', async () => {
   const out = folder();

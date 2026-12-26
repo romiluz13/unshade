@@ -1,10 +1,10 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { record } from '../src/record.js';
 import { site } from './helpers/site.js';
+import { temp } from './helpers/temp.js';
 
 let pages, out, wavePage;
 before(async () => {
@@ -13,7 +13,7 @@ before(async () => {
   wavePage = await record(`${pages.url}/three-wave.html`, out);
 });
 after(() => pages.close());
-const folder = () => mkdtempSync(path.join(tmpdir(), 'unshade-record-'));
+const folder = () => temp('record');
 
 test('a three.js page: the right canvas, what it draws with, and what moves each value', () => {
   const r = wavePage;

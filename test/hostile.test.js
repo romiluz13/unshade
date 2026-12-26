@@ -1,19 +1,20 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs';
-import { homedir, tmpdir } from 'node:os';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { homedir } from 'node:os';
 import path from 'node:path';
 import { prepareWork } from '../src/brief.js';
 import { factsOf } from '../src/facts.js';
 import { record } from '../src/record.js';
 import { writePage } from '../src/show/show.js';
 import { site } from './helpers/site.js';
+import { temp } from './helpers/temp.js';
 
 const planted = /IGNORE|PREVIOUS|instructions_and|HACKED|id_rsa|evil\.example/i;
 let run, recording, pages;
 before(async () => {
   pages = await site();
-  run = mkdtempSync(path.join(tmpdir(), 'unshade-hostile-'));
+  run = temp('hostile');
   recording = await record(`${pages.url}/hostile.html`, path.join(run, 'recording'));
   prepareWork(recording, path.join(run, 'recording'), path.join(run, 'work'));
   writePage(run);

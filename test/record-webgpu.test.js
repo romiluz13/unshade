@@ -1,15 +1,15 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { record } from '../src/record.js';
 import { site } from './helpers/site.js';
+import { temp } from './helpers/temp.js';
 
 let pages;
 before(async () => { pages = await site(); });
 after(() => pages.close());
-const folder = () => mkdtempSync(path.join(tmpdir(), 'unshade-record-'));
+const folder = () => temp('record');
 const causes = (p) => Object.fromEntries(p.values.map((v) => [v.name, v.causes]));
 
 test('a WebGPU page: programs, steps, moving values and what moves them', async () => {

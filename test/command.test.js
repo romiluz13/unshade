@@ -1,14 +1,14 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { main, notes, turning } from './helpers/loop.js';
 import { site } from './helpers/site.js';
+import { temp } from './helpers/temp.js';
 
 const bin = path.resolve('bin/unshade.js');
-const fresh = () => mkdtempSync(path.join(tmpdir(), 'unshade-command-'));
+const fresh = () => temp('command');
 let pages, looked;
 
 function unshade(args, { cwd = fresh(), plan, env = {}, as = bin } = {}) {
@@ -97,7 +97,7 @@ test('mistakes are answered in one line with the next step, never with a stack',
   assert.equal(readFileSync(path.join(taken, 'mine/letter.txt'), 'utf8'), 'dear');
   assert.equal(JSON.parse(all[8].out).error.kind, 'did-not-load');
   const [help, version] = await Promise.all([unshade(['--help']), unshade(['--version'])]);
-  assert.deepEqual([help.code, version.code, version.out.trim()], [0, 0, '0.1.0']);
+  assert.deepEqual([help.code, version.code, version.out.trim()], [0, 0, '0.1.1']);
   for (const word of ['look', 'check', 'open', '--json', '--canvas', '--click', '--out']) assert.ok(help.out.includes(word), word);
 });
 

@@ -1,15 +1,14 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { record } from '../src/record.js';
 import { site } from './helpers/site.js';
+import { temp } from './helpers/temp.js';
 
 let pages;
 before(async () => { pages = await site(); });
 after(() => pages.close());
-const folder = () => mkdtempSync(path.join(tmpdir(), 'unshade-record-'));
+const folder = () => temp('record');
 
 const nothing = (page, found, words) => assert.rejects(record(`${pages.url}/${page}`, folder()), (e) => {
   assert.equal(e.kind, 'no-3d', e.message);

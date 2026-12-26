@@ -1,14 +1,14 @@
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { record } from '../../src/record.js';
 import { rebuild } from '../../src/rebuild.js';
 import { site } from './site.js';
+import { temp } from './temp.js';
 
 // Our own page, recorded once per test file, and a loop run on a copy of it with a stand-in for the agent.
 export async function original() {
   const pages = await site();
-  const folder = mkdtempSync(path.join(tmpdir(), 'unshade-original-'));
+  const folder = temp('original');
   await record(`${pages.url}/three-wave.html`, path.join(folder, 'recording'));
   return { folder, pages };
 }
@@ -22,7 +22,7 @@ export const turning = main('r.setAnimationLoop((t) => { m.rotation.y = t / 900;
 export const notes = (done) => JSON.stringify({ originalSubject: 'a blue sheet', yourSubject: 'a knot', effect: [{ says: 'It turns.', facts: ['f1'] }], done });
 
 export async function go(original, plan, told = () => {}) {
-  const run = mkdtempSync(path.join(tmpdir(), 'unshade-run-'));
+  const run = temp('run');
   cpSync(original, run, { recursive: true });
   told(run);
   const file = path.join(run, 'plan.json');

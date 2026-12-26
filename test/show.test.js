@@ -1,12 +1,12 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { openBrowser } from '../src/browser.js';
 import { show, writePage } from '../src/show/show.js';
 import { recording } from './fixtures/recording.js';
+import { temp } from './helpers/temp.js';
 
 let chrome, picture, outside;
 const visitors = [];
@@ -27,7 +27,7 @@ const result = (more = {}) => ({
 });
 
 function folder(rebuilt) {
-  const run = mkdtempSync(path.join(tmpdir(), 'unshade-show-')), r = recording();
+  const run = temp('show'), r = recording();
   mkdirSync(path.join(run, 'recording/film'), { recursive: true });
   mkdirSync(path.join(run, 'recording/shaders'));
   for (const n of [1, 2]) for (const k of ['vert', 'frag']) writeFileSync(path.join(run, `recording/shaders/${n}.${k}`), '// </script><script>alert(3)</script>\nvoid main() {}');
