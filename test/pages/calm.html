@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>Still for those who ask</title>
+<canvas width="600" height="300"></canvas>
+<script>
+// Many sites hold still when the computer asks for less motion. The recorder is there to see the motion.
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const pen = document.querySelector('canvas').getContext('2d');
+  const draw = (t = 0) => { pen.fillStyle = `hsl(${t / 10 % 360} 70% 50%)`; pen.fillRect(0, 0, 600, 300); requestAnimationFrame(draw); };
+  requestAnimationFrame(draw);
+}
+</script>

@@ -101,6 +101,10 @@ test('a page drawn in SVG is told apart, a small sign is not', async () => {
   assert.doesNotMatch(icon.error.message, /SVG/);
 });
 
+test('a site is filmed in motion even where the computer asks for less of it', async () => {
+  assert.equal((await look('calm.html')).code, 0);
+});
+
 test('a large SVG does not stop the visit in real time, which may still show a canvas', async () => {
   assert.equal((await look('svg-late.html')).code, 0);
 });

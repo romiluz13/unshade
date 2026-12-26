@@ -32,6 +32,8 @@ async function visit(browser, url, { virtual, collect, allow, limit }) {
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
   await page.setViewport(VIEW);
+  // The motion is what is studied, so a computer set to show less of it must not pass that on to the site.
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
   const client = await page.createCDPSession();
   await client.send('Emulation.setFocusEmulationEnabled', { enabled: true });
   page.on('dialog', (d) => d.dismiss().catch(() => {}));

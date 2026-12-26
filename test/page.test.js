@@ -119,6 +119,8 @@ async function opened(t, view) {
   t.after(async () => { await chrome.close(); await server.close(); });
   const page = await chrome.browser.newPage();
   await page.setViewport(view);
+  // GitHub's Macs run with Reduce motion on, where this page rightly holds still. These tests are about the moving page.
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
   await page.goto(server.url, { waitUntil: 'load' });
   const show = async (nth) => {
     const frame = (await page.$$('.rebuild iframe'))[nth];
@@ -134,8 +136,8 @@ test('on a phone each running rebuild is large enough to play with, and a swipe 
   const { page, show, at } = await opened(t, { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= 390);
   const client = await page.createCDPSession();
-  // The page drags by sending the canvas pointer events of its own. One is enough, and colour is not measured:
-  // a machine without a real graphics card draws this effect about once a second.
+  // The page drags by sending the canvas pointer events of its own. One is enough: how much colour they pour
+  // depends on the machine.
   const dragsAgain = async (when) => {
     const { inside } = await show(0);
     await inside.evaluate(() => { window.drags = 0; for (const type of ['pointerdown', 'pointermove']) addEventListener(type, (e) => { if (!e.isTrusted) window.drags++; }, true); });
