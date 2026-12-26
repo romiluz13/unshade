@@ -141,29 +141,19 @@ test('on a phone each running rebuild is large enough to play with, and a swipe 
     await client.send('Input.synthesizeScrollGesture', { x: box.x + box.width / 2, y: box.y + box.height * 0.7, yDistance: -200, gestureSourceType: 'touch' });
     assert.ok(await at() > before + 100, `${nth}: the page stayed at ${before}`);
   }
-  // The browser took that swipe away from the fluid. Colour fades within seconds, so what is there later was poured later.
-  // The picture is of the canvas itself: a part of the page cut out by numbers can miss it and see the light page instead.
-  const brightest = async () => {
+  // The page drags by sending the canvas pointer events of its own. They are counted, not the colour they pour:
+  // how much a slow graphics card has poured after a few seconds says little about the page.
+  const dragsAgain = async (after) => {
     const { inside } = await show(0);
-    const shot = await (await inside.$('canvas')).screenshot({ encoding: 'base64' });
-    return page.evaluate(async (data) => {
-      const m = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob()), c = new OffscreenCanvas(m.width, m.height).getContext('2d');
-      c.drawImage(m, 0, 0);
-      return c.getImageData(0, 0, m.width, m.height).data.reduce((most, v, i) => (i % 4 < 3 ? Math.max(most, v) : most), 0);
-    }, shot);
+    await inside.evaluate(() => { window.drags = 0; addEventListener('pointermove', (e) => { if (!e.isTrusted) window.drags++; }, true); });
+    await inside.waitForFunction(() => window.drags > 5, { timeout: 30000, polling: 250 }).catch(() => assert.fail(`the page did not drag the demo again after ${after}`));
   };
-  const wait = () => new Promise((ok) => setTimeout(ok, 12000));
-  // The demo must be on screen while we wait: the page drags only what is seen.
-  await show(0);
-  await wait();
-  const swiped = await brightest();
-  assert.ok(swiped > 150, `the demo is dark after a swipe: ${swiped}`);
+  // The browser took that swipe away from the fluid, which is no drag of the visitor's.
+  await dragsAgain('a swipe');
   const { box } = await show(0);
   await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height * 0.7 }] });
   await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await wait();
-  const tapped = await brightest();
-  assert.ok(tapped > 150, `the demo is dark after a tap: ${tapped}`);
+  await dragsAgain('a tap');
 });
 
 test('the wheel over a running rebuild scrolls the page', async (t) => {
