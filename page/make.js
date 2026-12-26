@@ -54,7 +54,7 @@ function example(key, first) {
 <div class="stage">
 <figure class="film"><p class="which">The original, on film</p><div class="screen"><img src="${at}/${still}" data-films="${e.film.map((f) => `${at}/${f}`).join(' ')}" data-ms="${e.ms}" width="1280" height="800" alt="${esc(e.original.alt)}"></div>
 <figcaption><a href="${esc(e.original.url)}">${esc(e.original.name)}</a> by ${esc(e.original.by)}, ${esc(e.original.licence)} licence. <button type="button" class="play" aria-pressed="false">Play the film</button></figcaption></figure>
-<figure class="rebuild"><p class="which">The rebuild, running</p><div class="screen"><iframe src="${at}/rebuild/index.html" title="The rebuild, running"${e.drag ? ' data-drag' : ''}${first ? '' : ' loading="lazy"'}></iframe></div>
+<figure class="rebuild"><p class="which">The rebuild, running</p><div class="screen"><iframe src="${at}/rebuild/index.html" title="The rebuild, running" scrolling="no"${e.drag ? ' data-drag' : ''}${first ? '' : ' loading="lazy"'}></iframe></div>
 <figcaption>${esc(e.rebuild)}</figcaption></figure>
 </div>
 <ul class="told">${e.effect.map((l) => `<li>${esc(l.says)} <span class="parts">${l.facts.map(part).join(' ')}</span></li>`).join('')}</ul>

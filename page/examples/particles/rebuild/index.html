@@ -6,7 +6,7 @@
 <style>
   html { background: #000; scrollbar-width: none; }
   body { margin: 0; min-height: calc(100vh + 2600px); }
-  canvas { display: block; position: fixed; top: 0; left: 0; touch-action: none; }
+  canvas { display: block; position: fixed; top: 0; left: 0; touch-action: pan-y; }
   header {
     position: fixed; left: 0; bottom: 0; z-index: 1; pointer-events: none;
     box-sizing: border-box; width: min(660px, 100%);
@@ -22,7 +22,7 @@
 <body>
 <header>
   <h1>Still water,<br>living light</h1>
-  <p>Plankton rest in rings on a night lagoon. Sweep a hand through them and they leap. Drag to wade around the bay, scroll to rise above it.</p>
+  <p>Plankton rest in rings on a night lagoon. Sweep a hand through them and they leap. Drag to wade around the bay.</p>
 </header>
 <script type="module" src="./main.js"></script>
 </body>

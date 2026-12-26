@@ -62,6 +62,7 @@ thead th { font-weight: 700; border-bottom: 1.5px solid var(--ink); }
 @media (max-width: 46rem) {
   header { grid-template-columns: 1fr; row-gap: 1.25rem; }
   .stage { grid-template-columns: 1fr; }
+  .rebuild .screen { aspect-ratio: 4 / 5; }
   #copy { flex: 1 1 100%; }
   .facts { columns: 1; }
   table { min-width: 0; }
