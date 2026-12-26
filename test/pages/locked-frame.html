@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>Locked frames</title><style>iframe{position:absolute;width:10px;height:10px}</style>
+<!-- What cookie banners add: frames in which no script may run. -->
+<iframe sandbox="allow-same-origin" srcdoc="<p>hello</p>"></iframe><iframe sandbox srcdoc="<p>hello</p><iframe srcdoc='below'></iframe>"></iframe>
+<script type="module">
+import { effect } from './effect.js';
+effect({ still: 0.5 });
+</script>

@@ -137,7 +137,7 @@ async function visit(browser, url, { virtual, collect, allow, limit }) {
     idle: () => now - asked,
     async to(ms) {
       if (ms <= now) return;
-      if (virtual) await everywhere((f) => f.evaluate((d) => window.__mcClock.advance(d), ms - now));
+      if (virtual) await everywhere((f) => f.evaluate((d) => (window.__unshade.locked() ? null : window.__mcClock.advance(d)), ms - now));
       else await sleep(ms - now);
       now = ms;
     },

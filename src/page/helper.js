@@ -145,9 +145,21 @@
     return [...document.querySelectorAll('input[type=password]')].some((i) => i.checkVisibility()) ? 'login' : null;
   }
 
+  // In a frame where no script may run, a parser reads what stands in noscript. The clock would never get its turn there.
+  let locked;
+  function isLocked() {
+    if (locked === undefined) {
+      const probe = document.createElement('div');
+      try { probe.innerHTML = '<noscript><b></b></noscript>'; } catch { /* the page allows no markup from text, so its scripts run */ }
+      locked = !!probe.querySelector('b');
+    }
+    return locked;
+  }
+
   const style = '*{visibility:hidden!important}canvas[data-unshade],iframe[data-unshade]{visibility:visible!important}';
   window.__unshade = {
     working: () => working,
+    locked: isLocked,
     button, stay, hold, wouldLeave: () => left, left: () => gone, seen, wall,
     canvases: () => list().map((c) => {
       const r = c._canvas.getBoundingClientRect();
