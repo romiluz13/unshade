@@ -18,13 +18,15 @@ You open a website and smoke curls after your mouse. You want to know how. So yo
 
 Unshade goes in by another door. Whatever the script looks like, in the end the page has to tell the graphics card what to draw. Unshade opens the page in a clean Chrome, writes down what it tells the card, and visits four times: twice untouched, once with the mouse, once scrolling. Comparing the visits shows which values move by themselves, and which were different with the mouse or while scrolling.
 
-Then it hands those measurements to Claude Code with one task: the same effect, another subject, and not a line copied.
+Then it hands those measurements to Claude Code with one task: the same effect, with another subject. To learn the technique, Claude Code reads the page's shader code, with comments and long names removed, and stills of the film. It is told to copy no line, and a check compares its code with theirs.
 
 ```sh
 npx unshade paveldogreat.github.io/WebGL-Fluid-Simulation
 ```
 
-On 6 of the 10 sites we picked before testing, the rebuild had the same effect in a different design. Claude agents were the judges, and [the misses are listed too](#does-it-work). A site took 4 to 13 minutes, and Claude Code put that at $0.56 to $2.23.
+On 6 of the 10 sites we picked before testing, the rebuild had the same effect in a different design. The judges were Claude agents looking at film stills, and [the misses are listed too](#does-it-work). A site took 4 to 13 minutes, and Claude Code put that at $0.56 to $2.23.
+
+Only want to see how it is made? `npx unshade look ADDRESS` measures and films the page, and needs no Claude.
 
 ## What it tells you
 
@@ -84,7 +86,7 @@ These are all the commands. Without installing, write `npx unshade` in place of 
 | Command | What it does |
 |---|---|
 | `unshade ADDRESS` | record the page, explain it, and let Claude Code rebuild the effect |
-| `unshade look ADDRESS` | record and measure only, and write a brief for any coding agent |
+| `unshade look ADDRESS` | record and measure only, and write a brief for any coding agent; needs no Claude |
 | `unshade check FOLDER` | film and test a rebuild made from that brief |
 | `unshade open FOLDER` | show a result again |
 
@@ -143,7 +145,7 @@ flowchart TD
 ```
 
 - **It measures, then talks.** Shader programs, values and draws, in WebGL and WebGPU, on a clock that Unshade controls. A page that does not follow that clock is recorded in real time, and the report says so.
-- **It copies the technique, never the art.** Pictures and models are not kept, only their size and a fingerprint. A [copy check](docs/copy-check.md) compares every rebuild with the original's code and files.
+- **It is after the technique, not the art.** The page's pictures and models are not kept, only their size and a fingerprint. Claude Code gets the measurements, the cleaned shaders and stills of the film. A [copy check](docs/copy-check.md) compares every rebuild with the original's code and files.
 - **It expects hostile pages.** A page can try to give orders to the agent that studies it. Comments and long names are removed first, and the agent can only read and write inside its own work folder.
 
 The reasons are in [three short decision records](docs/adr), the words in the [glossary](GLOSSARY.md).
@@ -151,7 +153,7 @@ The reasons are in [three short decision records](docs/adr), the words in the [g
 ## What it cannot do
 
 - Get past logins or checks for humans. It does not try.
-- Read a canvas drawn in a worker, or a frame from another site. It tells you when it meets one.
+- Read everything on a page. It measures canvases drawn with WebGL and WebGPU, and only films a flat (2D) one. Not covered: 3D made with CSS, SVG, video, a canvas drawn in a worker, and a frame from another site. When it finds no canvas it can read, it names which of these it met.
 - See an effect that comes after its few seconds of watching, or after more than one click.
 - Explain the page's own scripts. It explains what reached the graphics card.
 - Prove a cause. It tells you that a value was different in the visit with the mouse. On a page that makes random numbers of its own, that can be chance.

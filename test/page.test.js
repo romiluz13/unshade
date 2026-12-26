@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { counts, full, html, make, PLACES, short, withResults } from '../page/make.js';
+import { openBrowser } from '../src/browser.js';
+import { serve } from '../src/serve.js';
 import { temp } from './helpers/temp.js';
 
 const results = JSON.parse(readFileSync('page/results.json', 'utf8'));
@@ -88,4 +90,64 @@ test('the written page has every file it asks for, and nothing recorded but the 
   for (const [, from] of page.matchAll(/(?:src|href)="((?!https?:|data:|#)[^"]+)"/g)) assert.ok(existsSync(path.join(out, from)), from);
   assert.ok(existsSync(path.join(out, 'share.jpg')));
   for (const f of readdirSync(out, { recursive: true }).map(String)) assert.doesNotMatch(f, /recording|shaders|scripts|facts\.json/);
+});
+
+const plainText = (markup) => markup.replace(/<[^>]+>/g, '').replace(/&#(\d+);/g, (_, c) => String.fromCharCode(c)).replace(/\s+/g, ' ');
+test('the first screen says what Claude reads, who judged, and how to do without Claude', () => {
+  const page = html(results), top = { page: plainText(page.slice(0, page.indexOf('<section'))), readme: readFileSync('README.md', 'utf8').split('\n## ')[0] };
+  for (const [where, text] of Object.entries(top)) {
+    assert.match(text, /Claude Code reads the page's shader code, with comments and long names removed, and stills of the film/, where);
+    assert.match(text, /told to copy no line, and a check compares its code with theirs/, where);
+    assert.match(text, /[Tt]he judges were Claude agents looking at film stills/, where);
+    assert.match(text, /npx unshade look [^\n]*needs no Claude/, where);
+  }
+});
+
+test('what is not covered is named wherever the tool is described, and nothing claims more', () => {
+  const places = { page: plainText(html(results)), readme: readFileSync('README.md', 'utf8'), skill: readFileSync('skills/unshade/SKILL.md', 'utf8') };
+  for (const [where, text] of Object.entries(places)) {
+    assert.match(text, /WebGL and WebGPU/, where);
+    assert.match(text, /Not covered: 3D made with CSS, SVG, video, a canvas drawn in a worker, and a frame from another site\./, where);
+    assert.match(text, /shader code, with comments and long names removed/, where);
+    assert.doesNotMatch(text, /\b(any|all|every) (3D |web )*technolog|\bthe first (tool|to)\b|never (the|someone's) art, code or models/i, where);
+  }
+});
+
+async function opened(t, view) {
+  const server = await serve(make(temp('page'))), chrome = await openBrowser();
+  t.after(async () => { await chrome.close(); await server.close(); });
+  const page = await chrome.browser.newPage();
+  await page.setViewport(view);
+  await page.goto(server.url, { waitUntil: 'load' });
+  const show = async (nth) => {
+    const frame = (await page.$$('.rebuild iframe'))[nth];
+    await frame.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const inside = await frame.contentFrame();
+    await inside.waitForSelector('canvas');
+    return { inside, box: await frame.boundingBox() };
+  };
+  return { page, show, at: () => page.evaluate(() => scrollY) };
+}
+
+test('on a phone each running rebuild is large enough to play with, and a swipe up on it scrolls the page', async (t) => {
+  const { page, show, at } = await opened(t, { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= 390);
+  const client = await page.createCDPSession();
+  for (const nth of [0, 1]) {
+    const { inside, box } = await show(nth), size = await inside.$eval('canvas', (c) => { const r = c.getBoundingClientRect(); return [r.width, r.height]; });
+    assert.ok(size[0] >= 340 && size[1] >= 300, `${nth}: ${size}`);
+    const before = await at();
+    await client.send('Input.synthesizeScrollGesture', { x: box.x + box.width / 2, y: box.y + box.height * 0.7, yDistance: -200, gestureSourceType: 'touch' });
+    assert.ok(await at() > before + 100, `${nth}: the page stayed at ${before}`);
+  }
+});
+
+test('the wheel over a running rebuild scrolls the page', async (t) => {
+  const { page, show, at } = await opened(t, { width: 1440, height: 900 });
+  for (const nth of [0, 1]) {
+    const { box } = await show(nth), before = await at();
+    await page.mouse.move(box.x + box.width * 0.6, box.y + box.height / 2);
+    await page.mouse.wheel({ deltaY: 200 });
+    await page.waitForFunction((from) => scrollY > from + 100, { timeout: 3000 }, before).catch(() => assert.fail(`${nth}: the page stayed at ${before}`));
+  }
 });

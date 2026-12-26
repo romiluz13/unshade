@@ -99,6 +99,9 @@ test('mistakes are answered in one line with the next step, never with a stack',
   const [help, version] = await Promise.all([unshade(['--help']), unshade(['--version'])]);
   assert.deepEqual([help.code, version.code, version.out.trim()], [0, 0, '0.1.1']);
   for (const word of ['look', 'check', 'open', '--json', '--canvas', '--click', '--out']) assert.ok(help.out.includes(word), word);
+  assert.match(help.out, /look ADDRESS .*needs no Claude/);
+  assert.match(help.out, /Claude Code reads the page's shader code, with comments and long names removed, and stills of the film\.\s+It is told to copy no line, and a check compares its code with theirs\./);
+  assert.match(help.out, /WebGL and WebGPU[^]*Not covered: 3D made with CSS, SVG, video, a canvas drawn in a worker,\s+and a frame from another site\./);
 });
 
 test('the skill tells the truth about the answer and the exit codes', () => {

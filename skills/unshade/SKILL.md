@@ -5,7 +5,9 @@ description: Study how a 3D effect on a website is made and rebuild the effect w
 
 # Unshade
 
-Records a 3D web page, measures how its effect is made, and helps you build a small page with the same effect and different content. It copies technique, never someone's art, code or models.
+Records a 3D web page, measures how its effect is made, and helps you build a small page with the same effect and different content. It is for learning a technique, not for taking someone's work: you read the page's shader code, with comments and long names removed, and stills of the film, and then write your own code. Copy no line; `unshade check` compares your code with theirs.
+
+It measures canvases drawn with WebGL and WebGPU. Not covered: 3D made with CSS, SVG, video, a canvas drawn in a worker, and a frame from another site.
 
 The commands below start with `unshade`. When it is not installed, put `npx unshade` in its place; the first time that downloads the tool, so ask the user before you run it. It needs Node 22.12 or newer and Google Chrome.
 
@@ -53,7 +55,7 @@ After `check`, `rebuild` holds `finished`, `checks`, `notes`, `rounds` (how many
 | 11 | the page did not load |
 | 12 | the page wants a login or proof of a human; do not try to get past it |
 | 13 | it took too long |
-| 14 | no 3D canvas that draws |
+| 14 | no canvas that draws; the message names CSS 3D, SVG or video when it met one |
 | 15 | 3D that this tool cannot read, such as a frame from another site |
 | 16, 17, 18 | Claude Code is missing, stopped, or could not be locked in (`unshade ADDRESS` only) |
 | 19 | the rebuild did not pass |

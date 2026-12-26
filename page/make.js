@@ -136,11 +136,11 @@ export function html(results) {
 <body><main>
 <header><p class="name"><span>${esc(name)}</span> <a href="${CODE}">Code on GitHub</a></p>
 <h1>See how a 3D website is made. Get the effect, rebuilt with new content.</h1>
-<div class="start"><p>Give it an address. It watches the page draw, explains the effect from what it measured, and has Claude Code build a small page that does the same thing with another subject. It copies the technique, never the art, code or models.</p>
+<div class="start"><p>Give it an address. It watches the page draw, explains the effect from what it measured, and has Claude Code build a small page that does the same thing with another subject. To learn the technique, Claude Code reads the page&#39;s shader code, with comments and long names removed, and stills of the film. It is told to copy no line, and a check compares its code with theirs.</p>
 <div class="command"><code id="command">${esc(command)}</code><button type="button" id="copy">Copy</button></div>
 <p id="copied" role="status"></p>
-${tested ? `<p class="odds"><strong>Same effect, different design on ${c.strict} of ${c.of} sites</strong> we picked before testing. Claude agents were the judges. <a href="#rate">See all ${WORDS[c.of]}</a></p>` : ''}
-<p>${esc(results.took)} You need Node 22.12 or newer and Google Chrome, and Claude Code for the rebuild. <a href="${CODE}#install">How to install</a></p></div></header>
+${tested ? `<p class="odds"><strong>Same effect, different design on ${c.strict} of ${c.of} sites</strong> we picked before testing. The judges were Claude agents looking at film stills. <a href="#rate">See all ${WORDS[c.of]}</a></p>` : ''}
+<p>${esc(results.took)} You need Node 22.12 or newer and Google Chrome, and Claude Code for the rebuild. <a href="${CODE}#install">How to install</a>. To measure and film only, <code>npx unshade look ADDRESS</code> needs no Claude.</p></div></header>
 
 ${results.examples.map((k, i) => example(k, i === 0)).join('\n')}
 
@@ -156,7 +156,7 @@ ${results.truth ? truthSection(results.truth) : ''}
 
 <section class="unseen" aria-labelledby="limits"><h2 id="limits">What it cannot do</h2><ul>
 <li>It cannot get past logins or checks for humans, and does not try.</li>
-<li>It cannot read a canvas drawn in a worker, or a frame from another site. It tells you when it meets one.</li>
+<li>It measures canvases drawn with WebGL and WebGPU, and only films a flat (2D) one. Not covered: 3D made with CSS, SVG, video, a canvas drawn in a worker, and a frame from another site. When it finds no canvas it can read, it names which of these it met.</li>
 <li>It watches a few seconds. An effect that comes later, or after more than one click, is not in the report.</li>
 <li>It explains what the page told the graphics card, not the page's own scripts.</li>
 <li>It tells you which values were different in the visit with the mouse. It cannot prove that the mouse was the reason.</li>

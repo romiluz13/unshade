@@ -13,7 +13,7 @@ import { Trouble } from './trouble.js';
 const HELP = `unshade: see how a 3D website was made, and get a small working rebuild of the effect with new content.
 
   unshade ADDRESS          record the page, explain it, and let Claude Code rebuild the effect
-  unshade look ADDRESS     record and measure only, and write a brief for any coding agent
+  unshade look ADDRESS     record and measure only, and write a brief for any coding agent; needs no Claude
   unshade check FOLDER     film and test a rebuild made in FOLDER/work/rebuild
   unshade open FOLDER      show a result in your browser (runs until you press Ctrl-C)
 
@@ -25,6 +25,11 @@ const HELP = `unshade: see how a 3D website was made, and get a small working re
   --help, --version
 
 The rebuild uses your own Claude plan. Nothing is sent to us.
+To learn the technique, Claude Code reads the page's shader code, with comments and long names removed, and stills of the film.
+It is told to copy no line, and a check compares its code with theirs.
+
+It measures canvases drawn with WebGL and WebGPU. Not covered: 3D made with CSS, SVG, video, a canvas drawn in a worker,
+and a frame from another site.
 `;
 // What to type to run this again: from a checkout, through npx, or installed.
 // npx may have been given the address of the code instead of the name, and writes down which. From version 12 it
