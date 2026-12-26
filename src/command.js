@@ -63,7 +63,7 @@ const MARK = '# Made by unshade. Nothing in here is for publishing.\n*\n';
 // A folder may be used again when we made it, nothing was recorded in it, and nobody has put anything else there.
 const oursOnly = (folder) => {
   const ignore = path.join(folder, '.gitignore');
-  return existsSync(ignore) && readFileSync(ignore, 'utf8') === MARK && !recordedIn(folder) && readdirSync(folder).every((f) => ['.gitignore', '.DS_Store', 'failure.json', 'index.html', 'recording'].includes(f));
+  return existsSync(ignore) && readFileSync(ignore, 'utf8') === MARK && !recordedIn(folder) && readdirSync(folder).every((f) => ['.gitignore', '.DS_Store', '_show', 'failure.json', 'index.html', 'recording'].includes(f));
 };
 const failedIn = (folder) => existsSync(path.join(folder, 'failure.json')) && oursOnly(folder);
 
@@ -73,7 +73,7 @@ function newFolder(url, wanted) {
   let folder = base;
   if (wanted) { if (!free(base)) throw usage(`${wanted} already has something in it.`); } else for (let i = 2; !free(folder); i++) folder = `${base}-${i}`;
   mkdirSync(folder, { recursive: true });
-  for (const f of ['failure.json', 'index.html', 'recording']) rmSync(path.join(folder, f), { recursive: true, force: true });
+  for (const f of ['_show', 'failure.json', 'index.html', 'recording']) rmSync(path.join(folder, f), { recursive: true, force: true });
   writeFileSync(path.join(folder, '.gitignore'), MARK);
   return realpathSync(folder);
 }

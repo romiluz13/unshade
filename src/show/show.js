@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { factsOf, proofOf } from '../facts.js';
@@ -57,7 +57,7 @@ function page(run) {
   const ratio = r.film.rest.length ? `${Math.round(r.target.shown.width)} / ${Math.round(r.target.shown.height)}` : '16 / 9';
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How ${esc(host)} does it</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/_show/show.css"><script src="/_show/film.js" defer></script></head>
+<title>How ${esc(host)} does it</title><link rel="icon" href="data:,"><link rel="stylesheet" href="_show/show.css"><script src="_show/film.js" defer></script></head>
 <body><main>
 <header><h1>How ${esc(host)} does it</h1>
 <p><a href="${esc(r.address)}" target="_blank" rel="noreferrer noopener">Open the live site</a></p>
@@ -68,7 +68,7 @@ ${result ? verdict(result) : '<p id="verdict">Nothing was rebuilt. This is the r
 <figcaption><strong>The original, on film.</strong> ${esc((result?.notes?.originalSubject ?? '').replace(/[^.!?]$/, '$&.'))}</figcaption>
 <form id="controls" aria-label="Film controls"><div class="buttons"><button type="button" id="back">Step back</button><button type="button" id="play">Play</button><button type="button" id="next">Step on</button></div>
 <fieldset class="reels"><legend>What we did while filming</legend>${reels.map(([k, name, ms]) => `<label><input type="radio" name="reel" value="${k}" data-ms="${ms}" data-files="${esc(r.film[k].join(' '))}"${k === first ? ' checked' : ''}> ${name}</label>`).join('')}</fieldset></form></figure>
-${result ? `<figure id="rebuild"><div class="screen"><iframe src="rebuild/index.html" sandbox="allow-scripts" title="The rebuild, running" style="aspect-ratio:${ratio}"></iframe></div>
+${result ? `<figure id="rebuild"><p id="alone" class="red" hidden>You opened this file by itself, and the rebuild cannot run that way. In a terminal, run <code></code></p><div class="screen"><iframe src="rebuild/index.html" sandbox="allow-scripts" title="The rebuild, running" style="aspect-ratio:${ratio}"></iframe></div>
 <figcaption><strong>The rebuild, running.</strong> ${esc((result.notes?.yourSubject ?? '').replace(/[^.!?]$/, '$&.'))}${first === 'mouse' ? ' Hold the mouse button and drag across it.' : ''} <button type="button" id="big">Fill the screen</button></figcaption></figure>` : ''}
 </section>
 
@@ -84,16 +84,22 @@ ${result ? copyCheck(result) : ''}
 `;
 }
 
+// The page's own looks go into the folder, so that they are there when somebody opens the file by hand.
+function write(run, text) {
+  for (const f of ['show.css', 'film.js', 'fonts']) cpSync(new URL(f, import.meta.url), path.join(run, '_show', f), { recursive: true });
+  writeFileSync(path.join(run, 'index.html'), text);
+}
+
 // What a person finds in the folder when nothing could be recorded.
-export const writeFailure = (run, { address, message, next }) => writeFileSync(path.join(run, 'index.html'), `<!doctype html>
+export const writeFailure = (run, { address, message, next }) => write(run, `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nothing was recorded</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/_show/show.css"></head>
+<title>Nothing was recorded</title><link rel="icon" href="data:,"><link rel="stylesheet" href="_show/show.css"></head>
 <body><main><header><h1>Nothing was recorded</h1>
 <p><a href="${esc(address)}" target="_blank" rel="noreferrer noopener">${esc(address)}</a></p>
 <p id="verdict" class="red">${esc(message)}</p><p>${esc(next)}</p></header></main></body></html>
 `);
 
-export const writePage = (run) => writeFileSync(path.join(run, 'index.html'), page(run));
+export const writePage = (run) => write(run, page(run));
 
 const PAGE = "default-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 const REBUILD = "default-src 'self' blob: data: 'unsafe-inline'; connect-src 'self' blob: data:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; sandbox allow-scripts";

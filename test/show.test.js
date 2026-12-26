@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { openBrowser } from '../src/browser.js';
-import { show, writePage } from '../src/show/show.js';
+import { show, writeFailure, writePage } from '../src/show/show.js';
 import { recording } from './fixtures/recording.js';
 import { temp } from './helpers/temp.js';
 
@@ -162,4 +163,25 @@ test('an effect that only shows under the mouse opens on the mouse film and says
   assert.equal(await p.page.$eval('input[name=reel]:checked', (i) => i.value), 'mouse');
   assert.match(await p.page.$eval('#film img', (i) => i.src), /mouse-01\.jpg$/);
   assert.match(await text(p.page, '#rebuild'), /Paper boats\. Hold the mouse button and drag across it\./);
+});
+
+test('opened by a double click, the page has its looks and its film, and says how to see the rebuild run', async (t) => {
+  const run = folder(result()), page = await chrome.browser.newPage();
+  t.after(() => page.close());
+  const looks = () => page.evaluate(() => [getComputedStyle(document.documentElement).backgroundColor, document.fonts.check('16px B612')]);
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await page.goto(pathToFileURL(path.join(run, 'index.html')).href, { waitUntil: 'load' });
+  assert.deepEqual(await looks(), ['rgb(230, 239, 227)', true]);
+  await page.click('#next');
+  assert.match(await page.$eval('#film img', (i) => i.getAttribute('src')), /rest-02/);
+  const said = await text(page, '#rebuild');
+  assert.match(said, /You opened this file by itself, and the rebuild cannot run that way\./);
+  assert.ok(said.includes(`unshade open "${run}"`), said);
+  assert.equal(await page.$eval('#rebuild iframe', (f) => f.checkVisibility()), false);
+  const served = await open(t, run);
+  assert.doesNotMatch(await text(served.page, '#rebuild'), /You opened this file by itself/);
+  assert.ok(await served.page.$eval('#rebuild iframe', (f) => f.checkVisibility()));
+  writeFailure(run, { address: 'https://x.example/', message: 'It did not load.', next: 'Try again.' });
+  await page.goto(pathToFileURL(path.join(run, 'index.html')).href, { waitUntil: 'load' });
+  assert.equal((await looks())[0], 'rgb(230, 239, 227)');
 });

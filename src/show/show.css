@@ -4,6 +4,7 @@
 
 :root { --paper: #e6efe3; --sheet: #f7faf5; --ink: #12261d; --rule: #afc6b4; --measured: #0a6248; --pencil: #b7261e; --gutter: 3.25rem; }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { background: var(--paper); color: var(--ink); font: 400 1rem/1.6 B612, Verdana, sans-serif; scroll-padding-top: 1.5rem; -webkit-text-size-adjust: 100%; }
 body { margin: 0; }
 main { max-width: 82rem; margin: 0 auto; padding: clamp(1.25rem, 4vw, 3.5rem) clamp(1rem, 4vw, 3.5rem) 4rem; }
