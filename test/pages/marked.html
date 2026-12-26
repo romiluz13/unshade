@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>Marked canvas</title>
+<script type="module">
+// An engine inside a bundle leaves no global, only the mark it writes on its canvas.
+import { effect } from './effect.js';
+effect({ still: 0.5 });
+document.querySelector('canvas').setAttribute('data-engine', decodeURIComponent(location.search.slice(1)));
+</script>

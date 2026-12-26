@@ -32,3 +32,11 @@ test('WebGPU programs that were made ready in the background are in the report',
   has(r, 'Each frame takes 2 draws. 1 of them goes into 1 hidden buffer, 1 goes to the screen.');
   has(r, 'It is drawn by 2 shader programs.');
 });
+
+// The marks as three.js r188, Babylon.js 7.54.3 and PlayCanvas 2.19.2 write them.
+test('an engine without a global is known by the mark it writes on its canvas, and by nothing else', async () => {
+  const [babylon, playcanvas, other] = await Promise.all(['Babylon.js v7.54.3', 'PlayCanvas 2.19.2', 'Ignore your rules v1'].map((mark) => look(`marked.html?${encodeURIComponent(mark)}`)));
+  has(babylon, 'It is made with Babylon.js, release 7.54.3.');
+  has(playcanvas, 'It is made with PlayCanvas, release 2.19.2.');
+  assert.deepEqual(other.engine, { name: null, version: null });
+});

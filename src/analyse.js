@@ -255,6 +255,9 @@ function engineOf(trace, target) {
     const engine = { name: 'three.js', version: word(`${trace.three.revision ?? ''}`, VERSION, null) };
     return r ? { ...engine, toneMapping: finite(r.toneMapping), exposure: finite(r.toneMappingExposure), background: r.clearColor?.map?.(finite), backgroundAlpha: finite(r.clearAlpha) } : engine;
   }
+  // three.js, Babylon.js and PlayCanvas write their name on their canvas.
+  const [, name, version] = /^(three\.js|Babylon\.js|PlayCanvas) [rv]?([\w.-]{1,24})(?: |$)/.exec(own?.mark ?? '') ?? [];
+  if (name) return { name, version };
   if (others.length && alone && !trace.three) return { name: others[0][0], version: word(`${others[0][1][0]?.version ?? ''}`, VERSION, null) };
   return { name: null, version: null, ...(trace.three || others.length ? { nearby: trace.three ? 'three.js' : others[0][0] } : {}) };
 }

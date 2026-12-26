@@ -626,6 +626,7 @@
         const el = c._canvas;
         o.drawn = c.drawn || 0;
         if (el) {
+          o.mark = (el.getAttribute && el.getAttribute("data-engine")) || undefined;
           o.size = [el.width, el.height];
           if (el.getBoundingClientRect) { const r = el.getBoundingClientRect(); o.cssRect = [r.x, r.y, r.width, r.height].map((v) => Math.round(v)); o.pixelRatio = r.width ? +(el.width / r.width).toFixed(3) : null; }
         }
