@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><title>Two presses</title>
+<button>Start</button>
+<script>
+// The first press only asks for a second one, so nothing draws.
+document.querySelector('button').addEventListener('click', (e) => { e.target.textContent = 'Now press space'; });
+</script>

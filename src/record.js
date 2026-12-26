@@ -224,7 +224,9 @@ const WALLS = { human: 'It wants proof that a person is looking.', login: 'It as
 async function nothing(v, detail) {
   const seen = await v.seen();
   const wall = await v.page.evaluate(() => window.__unshade.wall()).catch(() => null);
+  const pressed = v.pressed && (v.pressed.left ? `The button "${v.pressed.text}" was pressed, but it led to another site, so the press was undone.` : `The button "${v.pressed.text}" was pressed, but nothing drew after it.`);
   const why = [
+    pressed,
     seen.worker && 'A canvas is drawn in a worker, which this tool cannot read.',
     seen.foreign && 'Part of the page is a frame from another site, which this tool cannot read.',
     seen.video && 'There is a video, which is not 3D that can be read.',
@@ -234,7 +236,9 @@ async function nothing(v, detail) {
   const far = !detail && v.screens > 1 ? ` We looked ${v.screens} screens down the page.` : '';
   const { video, css3d, silentCanvas } = seen;
   const kind = wall ? 'blocked' : !detail && (seen.worker || seen.foreign) ? 'not-readable' : 'no-3d';
-  return Object.assign(new Trouble(kind, wall ? WALLS[wall] : (detail ?? why + far).trim()), { found: { video, css3d, silentCanvas }, notSeen: notSeenIn(seen) });
+  const trouble = new Trouble(kind, wall ? WALLS[wall] : (detail ?? why + far).trim());
+  if (pressed && kind === 'no-3d') trouble.next = 'If another button starts the effect, name that one with --click "its text". This tool presses one button only, and no keys.';
+  return Object.assign(trouble, { found: { video, css3d, silentCanvas }, notSeen: notSeenIn(seen) });
 }
 
 const area = (c) => c.seen.width * c.seen.height;
@@ -445,6 +449,7 @@ export async function record(url, out, { canvas, click, allow, own = false, tell
       }
       if (click && !v.pressed) { await v.close(); throw new Trouble('not-there', `No button on it says "${words[0]}".`); }
       if (!arrived) {
+        v.pressed ??= left;
         const trouble = Object.assign(await nothing(v), { errors: v.got.errors, blocked: v.got.blocked });
         await v.close();
         return { trouble };

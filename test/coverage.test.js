@@ -63,3 +63,13 @@ test('every canvas that --canvas is offered for can be studied', async () => {
   assert.equal(again.code, 0, again.error?.message);
   has(again, 'The effect is drawn on a flat (2D) canvas, shown 300 by 200 pixels large.');
 });
+
+test('when a button was pressed and nothing drew, the answer names it and does not ask for that press', async () => {
+  for (const more of [[], ['--click', 'START']]) {
+    const { code, error } = await look('press-twice.html', ...more);
+    assert.equal(code, 14);
+    assert.match(error.message, /The button "start" was pressed, but nothing drew after it\./i);
+    assert.doesNotMatch(error.next, /If the effect starts after a button/);
+    assert.match(error.next, /presses one button only/);
+  }
+});
