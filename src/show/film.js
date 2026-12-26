@@ -20,10 +20,15 @@ $('#next').addEventListener('click', () => { stop(); step(1); });
 for (const input of document.querySelectorAll('input[name=reel]')) input.addEventListener('change', () => choose(input));
 $('#big')?.addEventListener('click', () => $('#rebuild .screen').requestFullscreen());
 
-// A browser loads no script modules from a file, so the rebuild needs the small server that the command starts.
-if (location.protocol === 'file:' && $('#alone')) {
+// The rebuild is loaded only from the small server that the command starts. It keeps the rebuild inside its own files,
+// and a browser loads no script modules from a file anyway.
+const frame = $('#rebuild iframe');
+if (frame && location.protocol !== 'file:') frame.src = frame.dataset.src;
+else if (frame) {
+  const folder = decodeURIComponent(new URL('.', location).pathname).replace(/\/$/, ''), code = $('#alone code');
+  // Quoted for a shell. A name with control characters, or a Windows path, is left for the reader to fill in.
+  code.textContent = `${code.dataset.command} open ${/[\0-\x1f\x7f-\x9f]|^\/[A-Z]:/i.test(folder) ? 'FOLDER' : `'${folder.replaceAll("'", "'\\''")}'`}`;
   $('#alone').hidden = false;
-  $('#alone code').textContent = `npx unshade open "${decodeURIComponent(new URL('.', location).pathname).replace(/\/$/, '')}"`;
   $('#rebuild .screen').hidden = $('#big').hidden = true;
 }
 

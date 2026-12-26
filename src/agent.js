@@ -8,8 +8,9 @@ import { Trouble } from './trouble.js';
 const guard = fileURLToPath(new URL('./guard.js', import.meta.url));
 const MINUTES = 25;
 
-// For the shell that runs the guard: a folder name may hold spaces, quotes or a dollar sign.
+// For a shell: a folder name may hold spaces, quotes or a dollar sign.
 const quoted = (s) => (process.platform === 'win32' ? `"${s}"` : `'${s.replaceAll("'", "'\\''")}'`);
+export const forShell = (s) => (/^[\w./:@+-]+$/.test(s) ? s : quoted(s));
 export const claudeCommand = () => (process.env.UNSHADE_CLAUDE ? process.env.UNSHADE_CLAUDE.split(/\s+/) : ['claude']);
 
 // One session of Claude Code that can read, write and edit files in one folder and nothing else.

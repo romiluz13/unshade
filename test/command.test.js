@@ -1,7 +1,7 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { main, notes, turning } from './helpers/loop.js';
 import { site } from './helpers/site.js';
@@ -40,7 +40,7 @@ test('look: a folder with the recording, the page and a brief for any agent, and
   for (const f of ['index.html', 'recording/recording.json', 'work/brief.md', 'work/facts.md', 'work/rebuild/main.js']) assert.ok(existsSync(at(f)), f);
   assert.match(readFileSync(at('.gitignore'), 'utf8'), /^\*$/m);
   assert.match(readFileSync(at('work/facts.md'), 'utf8'), /^f1 The effect is drawn on/m);
-  assert.match(readFileSync(at('work/brief.md'), 'utf8'), /run `node \/\S*bin\/unshade\.js check "/, 'the agent works in another folder, so the path is a whole one');
+  assert.match(readFileSync(at('work/brief.md'), 'utf8'), /run `node \/\S*bin\/unshade\.js check /, 'the agent works in another folder, so the path is a whole one');
 });
 
 test('check: another agent\'s rebuild is filmed and judged by the same rules', async () => {
@@ -75,6 +75,7 @@ test('the one command: says what it will spend, rebuilds, keeps only sentences t
   const page = readFileSync(path.join(folder, 'index.html'), 'utf8');
   assert.match(page, /It is drawn with three\.js\./);
   assert.doesNotMatch(page, /magic|no source/);
+  assert.ok(page.includes(`data-command="node ${bin}"`), 'the page names the command as it was started');
 });
 
 test('without Claude Code the recording and a brief are kept, with an own exit code', async () => {
@@ -157,6 +158,19 @@ test('the last line names the command as it was started: npx with the address of
     through({ dependencies: { unshade: '^0.1.0' }, _npx: { packages: ['unshade'] } }), through({ dependencies: { unshade: '^0.1.0' } }), through(null),
   ]);
   assert.deepEqual(told.map((r) => /See it with: (.*)/.exec(r.out)?.[1]), ['npx --allow-git=root github:romiluz13/unshade open wave', 'npx unshade open wave', 'npx unshade open wave', 'unshade open wave']);
+});
+
+test('a folder name cannot run anything when a shown command is pasted into a shell', async () => {
+  const cwd = fresh(), name = "it's $(touch PWNED) `touch PWNED`", tools = fresh();
+  const r = await unshade(['look', `${pages.url}/marked.html`, '--out', name], { cwd });
+  assert.equal(r.code, 0, r.err);
+  writeFileSync(path.join(tools, 'node'), '#!/bin/sh\nfor a in "$@"; do echo "$a"; done\n', { mode: 0o755 });
+  const brief = readFileSync(path.join(cwd, name, 'work/brief.md'), 'utf8');
+  for (const [command, folder] of [[/See it with: (.*)/.exec(r.out)[1], name], [/run `(.*)`\. It opens your page/.exec(brief)[1], realpathSync(path.join(cwd, name))]]) {
+    const pasted = spawnSync('/bin/sh', ['-c', command], { cwd, encoding: 'utf8', env: { PATH: `${tools}:${process.env.PATH}` } });
+    assert.equal(pasted.stdout.trim().split('\n').at(-1), folder, command);
+  }
+  assert.equal(existsSync(path.join(cwd, 'PWNED')), false);
 });
 
 test('stopping the command stops Claude Code too', async () => {

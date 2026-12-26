@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { workIn } from './agent.js';
+import { forShell, workIn } from './agent.js';
 import { prepareWork } from './brief.js';
 import { factsOf } from './facts.js';
 import { check, rebuild } from './rebuild.js';
@@ -36,10 +36,12 @@ and a frame from another site.
 // fetches from an address only when told that it may.
 const typed = (near = path.relative('', process.argv[1] ?? '')) => {
   const at = process.argv[1] ?? '', npx = /^.*[\\/]_npx[\\/][^\\/]+/.exec(at)?.[0];
-  if (at.endsWith('.js')) return `node ${/\s/.test(near) ? `"${near}"` : near}`;
+  if (at.endsWith('.js')) return `node ${forShell(near)}`;
   const from = npx && (read(path.join(npx, 'package.json'))?._npx?.packages?.[0] ?? 'unshade');
   return npx ? `npx ${/^git/.test(from) ? '--allow-git=root ' : ''}${from}` : 'unshade';
 };
+// The same, for reading from another folder.
+const always = () => typed(process.argv[1]);
 const COMMANDS = ['look', 'check', 'open'];
 const OPTIONS = { out: { type: 'string' }, canvas: { type: 'string' }, click: { type: 'string' }, json: { type: 'boolean' }, 'no-open': { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean', short: 'v' } };
 
@@ -65,10 +67,11 @@ function address(text) {
 
 const recordedIn = (folder) => existsSync(path.join(folder, 'recording/recording.json'));
 const MARK = '# Made by unshade. Nothing in here is for publishing.\n*\n';
+const WRITTEN = ['_show', 'failure.json', 'index.html', 'recording'];
 // A folder may be used again when we made it, nothing was recorded in it, and nobody has put anything else there.
 const oursOnly = (folder) => {
   const ignore = path.join(folder, '.gitignore');
-  return existsSync(ignore) && readFileSync(ignore, 'utf8') === MARK && !recordedIn(folder) && readdirSync(folder).every((f) => ['.gitignore', '.DS_Store', '_show', 'failure.json', 'index.html', 'recording'].includes(f));
+  return existsSync(ignore) && readFileSync(ignore, 'utf8') === MARK && !recordedIn(folder) && readdirSync(folder).every((f) => ['.gitignore', '.DS_Store', ...WRITTEN].includes(f));
 };
 const failedIn = (folder) => existsSync(path.join(folder, 'failure.json')) && oursOnly(folder);
 
@@ -78,7 +81,7 @@ function newFolder(url, wanted) {
   let folder = base;
   if (wanted) { if (!free(base)) throw usage(`${wanted} already has something in it.`); } else for (let i = 2; !free(folder); i++) folder = `${base}-${i}`;
   mkdirSync(folder, { recursive: true });
-  for (const f of ['_show', 'failure.json', 'index.html', 'recording']) rmSync(path.join(folder, f), { recursive: true, force: true });
+  for (const f of WRITTEN) rmSync(path.join(folder, f), { recursive: true, force: true });
   writeFileSync(path.join(folder, '.gitignore'), MARK);
   return realpathSync(folder);
 }
@@ -97,7 +100,7 @@ function answer(folder) {
 }
 
 async function present(folder, browse) {
-  if (recordedIn(folder)) writePage(folder);
+  if (recordedIn(folder)) writePage(folder, always());
   const server = await show(folder);
   console.log(`\n${server.url}\nPress Ctrl-C to stop.`);
   if (browse) {
@@ -117,7 +120,7 @@ async function carryOut({ verb, what, values }, tell, state) {
   if (verb === 'check') {
     state.folder = oldFolder(what);
     const result = await check(state.folder, { tell });
-    writePage(state.folder);
+    writePage(state.folder, always());
     if (!result.finished) throw new Trouble('not-passed', `What to change is in ${path.relative('', path.join(workIn(state.folder), 'feedback.md'))}.`);
     return;
   }
@@ -130,9 +133,9 @@ async function carryOut({ verb, what, values }, tell, state) {
     writeFailure(folder, failure);
     throw e;
   });
-  const brief = () => prepareWork(recording, from, workIn(folder), { command: `${typed(process.argv[1])} check`, folder });
+  const brief = () => prepareWork(recording, from, workIn(folder), { command: `${always()} check`, folder });
   brief();
-  writePage(folder);
+  writePage(folder, always());
   if (verb === 'look') return;
   tell('Now the rebuild. It runs on your own Claude plan and usually takes 5 to 15 minutes.');
   tell(`Claude Code may read and write only in ${path.relative('', workIn(folder)) || '.'}. Your own Claude instructions load as well.`);
@@ -143,7 +146,7 @@ async function carryOut({ verb, what, values }, tell, state) {
   } catch (e) {
     if (e.kind === 'no-claude') brief();
     throw e;
-  } finally { writePage(folder); }
+  } finally { writePage(folder, always()); }
 }
 
 export async function command(args) {
@@ -169,7 +172,7 @@ export async function command(args) {
   if (recorded) {
     const shown = path.relative('', state.folder) || '.';
     if (process.stdout.isTTY && !asked.values['no-open'] && asked.verb !== 'check') await present(state.folder, true);
-    else console.log(`${trouble ? 'What was found is kept' : 'Done'}. See it with: ${typed()} open ${/\s/.test(shown) ? `"${shown}"` : shown}`);
+    else console.log(`${trouble ? 'What was found is kept' : 'Done'}. See it with: ${typed()} open ${forShell(shown)}`);
   }
   return trouble?.code ?? 0;
 }

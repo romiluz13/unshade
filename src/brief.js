@@ -1,5 +1,6 @@
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { forShell } from './agent.js';
 import { factsOf, MATRICES, shortNames, spread, work } from './facts.js';
 import { cleanShader } from './shadertext.js';
 import { threeFolder } from './three.js';
@@ -111,7 +112,7 @@ ${r.film.quickSheet ? '- \`pictures/original-quick.jpg\`: 8 stills 0.1 seconds a
 - \`shaders/\`: the shaders, cleaned.${r.programs.some((p) => p.language === 'wgsl') ? ' The \`.wgsl\` files are WebGPU programs, in WGSL. Write your page in WebGL with GLSL: keep the method, not the interface. What a compute program does to a list of things, do in a floating point texture that is read and rewritten every frame (\`GPUComputationRenderer\` in the addons does this), and place the things from that texture.' : ''}
 - \`rebuild/\`: your page. \`index.html\` and \`main.js\` are a plain start; change them as you like. \`rebuild/vendor/\` has three.js r188 with some addons (import from 'three' and 'three/addons/...') and \`blocks.js\`, public noise, hash, fbm and easing code you may use (import from './vendor/blocks.js').
 
-${command ? `When your page is ready, run \`${command} "${folder}"\`. It opens your page, films it the same way, compares your code with the original's and writes \`feedback.md\` here. Read that, look at the new pictures, improve, and run it again. Three runs in all at most.` : 'You can only read, write and edit files. You cannot run anything. After you stop, a program opens your page, films it the same way and may ask you to improve it.'}
+${command ? `When your page is ready, run \`${command} ${forShell(folder)}\`. It opens your page, films it the same way, compares your code with the original's and writes \`feedback.md\` here. Read that, look at the new pictures, improve, and run it again. Three runs in all at most.` : 'You can only read, write and edit files. You cannot run anything. After you stop, a program opens your page, films it the same way and may ask you to improve it.'}
 
 ## Rules
 

@@ -44,7 +44,7 @@ function explanation(result, facts) {
 <p class="told">${lines.map((l) => `${esc(l.says)} ${l.facts.filter((id) => known.has(id)).map(partLink).join(' ')}`).join(' ')}</p></section>`;
 }
 
-function page(run) {
+function page(run, command) {
   const read = (f) => (existsSync(path.join(run, f)) ? JSON.parse(readFileSync(path.join(run, f), 'utf8')) : null);
   const r = read('recording/recording.json'), result = read('rebuild.json');
   const { facts, unseen } = factsOf(r);
@@ -68,7 +68,7 @@ ${result ? verdict(result) : '<p id="verdict">Nothing was rebuilt. This is the r
 <figcaption><strong>The original, on film.</strong> ${esc((result?.notes?.originalSubject ?? '').replace(/[^.!?]$/, '$&.'))}</figcaption>
 <form id="controls" aria-label="Film controls"><div class="buttons"><button type="button" id="back">Step back</button><button type="button" id="play">Play</button><button type="button" id="next">Step on</button></div>
 <fieldset class="reels"><legend>What we did while filming</legend>${reels.map(([k, name, ms]) => `<label><input type="radio" name="reel" value="${k}" data-ms="${ms}" data-files="${esc(r.film[k].join(' '))}"${k === first ? ' checked' : ''}> ${name}</label>`).join('')}</fieldset></form></figure>
-${result ? `<figure id="rebuild"><p id="alone" class="red" hidden>You opened this file by itself, and the rebuild cannot run that way. In a terminal, run <code></code></p><div class="screen"><iframe src="rebuild/index.html" sandbox="allow-scripts" title="The rebuild, running" style="aspect-ratio:${ratio}"></iframe></div>
+${result ? `<figure id="rebuild"><p id="alone" class="red" hidden>You opened this file by itself, and the rebuild cannot run that way. In a terminal, run <code data-command="${esc(command)}"></code></p><div class="screen"><iframe data-src="rebuild/index.html" sandbox="allow-scripts" title="The rebuild, running" style="aspect-ratio:${ratio}"></iframe></div>
 <figcaption><strong>The rebuild, running.</strong> ${esc((result.notes?.yourSubject ?? '').replace(/[^.!?]$/, '$&.'))}${first === 'mouse' ? ' Hold the mouse button and drag across it.' : ''} <button type="button" id="big">Fill the screen</button></figcaption></figure>` : ''}
 </section>
 
@@ -99,7 +99,8 @@ export const writeFailure = (run, { address, message, next }) => write(run, `<!d
 <p id="verdict" class="red">${esc(message)}</p><p>${esc(next)}</p></header></main></body></html>
 `);
 
-export const writePage = (run) => write(run, page(run));
+// The command is the one that starts this tool, for the reader of a page opened by hand.
+export const writePage = (run, command = 'npx unshade') => write(run, page(run, command));
 
 const PAGE = "default-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 const REBUILD = "default-src 'self' blob: data: 'unsafe-inline'; connect-src 'self' blob: data:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; sandbox allow-scripts";

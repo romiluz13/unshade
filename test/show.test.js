@@ -1,7 +1,8 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
-import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { openBrowser } from '../src/browser.js';
@@ -166,8 +167,12 @@ test('an effect that only shows under the mouse opens on the mouse film and says
 });
 
 test('opened by a double click, the page has its looks and its film, and says how to see the rebuild run', async (t) => {
-  const run = folder(result()), page = await chrome.browser.newPage();
+  const place = temp('show'), run = path.join(place, "it's $(touch PWNED) `touch PWNED`"), page = await chrome.browser.newPage();
+  renameSync(folder(result()), run);
+  writePage(run, 'unshade');
   t.after(() => page.close());
+  const asked = [];
+  page.on('request', (r) => asked.push(r.url()));
   const looks = () => page.evaluate(() => [getComputedStyle(document.documentElement).backgroundColor, document.fonts.check('16px B612')]);
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
   await page.goto(pathToFileURL(path.join(run, 'index.html')).href, { waitUntil: 'load' });
@@ -176,7 +181,12 @@ test('opened by a double click, the page has its looks and its film, and says ho
   assert.match(await page.$eval('#film img', (i) => i.getAttribute('src')), /rest-02/);
   const said = await text(page, '#rebuild');
   assert.match(said, /You opened this file by itself, and the rebuild cannot run that way\./);
-  assert.ok(said.includes(`unshade open "${run}"`), said);
+  const command = await text(page, '#alone code');
+  assert.match(command, /^unshade open /);
+  writeFileSync(path.join(place, 'unshade'), '#!/bin/sh\nfor a in "$@"; do echo "$a"; done\n', { mode: 0o755 });
+  assert.equal(spawnSync('/bin/sh', ['-c', command], { cwd: place, encoding: 'utf8', env: { PATH: `${place}:${process.env.PATH}` } }).stdout, `open\n${run}\n`);
+  assert.equal(existsSync(path.join(place, 'PWNED')), false);
+  assert.deepEqual(asked.filter((u) => u.includes('/rebuild/')), [], 'nothing holds the rebuild back here, so nothing of it is loaded');
   assert.equal(await page.$eval('#rebuild iframe', (f) => f.checkVisibility()), false);
   const served = await open(t, run);
   assert.doesNotMatch(await text(served.page, '#rebuild'), /You opened this file by itself/);
