@@ -134,6 +134,14 @@ test('on a phone each running rebuild is large enough to play with, and a swipe 
   const { page, show, at } = await opened(t, { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= 390);
   const client = await page.createCDPSession();
+  // The page drags by sending the canvas pointer events of its own. One is enough, and colour is not measured:
+  // a machine without a real graphics card draws this effect about once a second.
+  const dragsAgain = async (when) => {
+    const { inside } = await show(0);
+    await inside.evaluate(() => { window.drags = 0; for (const type of ['pointerdown', 'pointermove']) addEventListener(type, (e) => { if (!e.isTrusted) window.drags++; }, true); });
+    await inside.waitForFunction(() => window.drags > 0, { timeout: 60000, polling: 250 }).catch(() => assert.fail(`the page is not dragging the demo ${when}`));
+  };
+  await dragsAgain('before any touch');
   for (const nth of [0, 1]) {
     const { inside, box } = await show(nth), size = await inside.$eval('canvas', (c) => { const r = c.getBoundingClientRect(); return [r.width, r.height]; });
     assert.ok(size[0] >= 340 && size[1] >= 300, `${nth}: ${size}`);
@@ -141,19 +149,12 @@ test('on a phone each running rebuild is large enough to play with, and a swipe 
     await client.send('Input.synthesizeScrollGesture', { x: box.x + box.width / 2, y: box.y + box.height * 0.7, yDistance: -200, gestureSourceType: 'touch' });
     assert.ok(await at() > before + 100, `${nth}: the page stayed at ${before}`);
   }
-  // The page drags by sending the canvas pointer events of its own. They are counted, not the colour they pour:
-  // how much a slow graphics card has poured after a few seconds says little about the page.
-  const dragsAgain = async (after) => {
-    const { inside } = await show(0);
-    await inside.evaluate(() => { window.drags = 0; addEventListener('pointermove', (e) => { if (!e.isTrusted) window.drags++; }, true); });
-    await inside.waitForFunction(() => window.drags > 5, { timeout: 30000, polling: 250 }).catch(() => assert.fail(`the page did not drag the demo again after ${after}`));
-  };
   // The browser took that swipe away from the fluid, which is no drag of the visitor's.
-  await dragsAgain('a swipe');
+  await dragsAgain('after a swipe');
   const { box } = await show(0);
   await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height * 0.7 }] });
   await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await dragsAgain('a tap');
+  await dragsAgain('after a tap');
 });
 
 test('the wheel over a running rebuild scrolls the page', async (t) => {
