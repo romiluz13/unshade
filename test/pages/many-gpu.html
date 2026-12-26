@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><title>Many canvases, one card</title><style>body{margin:0}canvas{display:block}</style>
+<canvas></canvas><canvas></canvas><canvas></canvas>
+<script type="importmap">{"imports":{"three/webgpu":"/three/build/three.webgpu.js"}}</script>
+<script type="module">
+// One renderer draws three canvases in turn, the large one in the middle.
+import * as THREE from 'three/webgpu';
+const sizes = [[200, 100], [1200, 500], [200, 100]];
+const all = [...document.querySelectorAll('canvas')].map((canvas, i) => {
+  const target = new THREE.CanvasTarget(canvas), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30 + i, sizes[i][0] / sizes[i][1], 0.1, 50);
+  target.setSize(...sizes[i]);
+  camera.position.z = 5;
+  const box = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshNormalNodeMaterial());
+  scene.add(box);
+  return { target, scene, camera, box };
+});
+const renderer = new THREE.WebGPURenderer();
+renderer.setCanvasTarget(all[0].target);
+await renderer.init();
+renderer.setAnimationLoop((t) => {
+  for (const { target, scene, camera, box } of all) { box.rotation.y = t / 1000; renderer.setCanvasTarget(target); renderer.render(scene, camera); }
+});
+</script>

@@ -201,7 +201,8 @@
     const c = G.ctxInfo(this);
     if (!c) return;
     meta.set(this, { canvas: c.id });
-    if (!meta.get(d.device)) meta.set(d.device, { canvas: c.id });
+    const card = of(d.device, () => ({ canvas: c.id }));
+    if (card.canvas !== c.id) card.many = true;
   });
   hook(GPUCanvasContext, 'getCurrentTexture', function () {
     const c = G.ctxInfo(this);
@@ -273,18 +274,42 @@
     }
     return out;
   }
+  // A program that draws several canvases is told once for each, because its counts and values are different there.
+  function onCanvas(p, canvas) {
+    if ((p.ctx ??= canvas) === canvas) return p;
+    p.others ??= new Map();
+    if (!p.others.has(canvas)) {
+      const other = { ...p, id: `${G.prefix}w${++made}`, ctx: canvas, draws: 0, maxCount: 0, maxInst: 0, snaps: [] };
+      programs.push(other);
+      p.others.set(canvas, other);
+    }
+    return p.others.get(canvas);
+  }
+  // On a card that serves many canvases, hidden work belongs to the canvas that is drawn next in the same frame.
+  let waiting = [];
+  const settle = (canvas) => { for (const job of waiting.splice(0)) tell(job, canvas ?? job.first); };
+  const end = G.end;
+  G.end = () => { settle(); end(); };
   function run(command) {
-    const p = meta.get(command.pipeline);
-    const canvas = command.to?.screen ?? meta.get(command.device)?.canvas;
-    if (!p || !canvas) return;
-    p.ctx = canvas;
+    const base = meta.get(command.pipeline), card = meta.get(command.device), screen = command.to?.screen;
+    if (!base || !(screen ?? card?.canvas)) return;
+    const f = G.frame();
+    if (!f.dropped) f.rn = window.__mcClock?.thrown?.() ?? 0;
+    // Read now: the page may write other values before the canvas is known.
+    const job = { command, base, f, first: card?.canvas, now: f.dropped || f.d.length >= G.maxDraws ? {} : values(base, command.groups) };
+    if (waiting.length && waiting[0].f !== f) settle();
+    if (screen) settle(screen);
+    else if (card.many) { waiting.push(job); return; }
+    tell(job, screen ?? card.canvas);
+  }
+  function tell({ command, base, f, now }, canvas) {
+    const p = onCanvas(base, canvas);
+    p.unread ||= base.unread;
     p.draws++;
     p.state ??= `compute, ${command.compute}`;
     p.maxCount = Math.max(p.maxCount, command.n || 0);
     p.maxInst = Math.max(p.maxInst, command.i || 0);
-    const f = G.frame();
     if (f.dropped) return;
-    f.rn = window.__mcClock?.thrown?.() ?? 0;
     const ord = (f.pc[p.id] = (f.pc[p.id] || 0) + 1) - 1;
     if (f.d.length >= G.maxDraws) { f.more++; return; }
     const texture = command.to?.texture;
@@ -296,7 +321,7 @@
     });
     const last = (p.snaps[ord] ??= {});
     let delta = null;
-    for (const [name, v] of Object.entries(values(p, command.groups))) {
+    for (const [name, v] of Object.entries(now)) {
       const before = last[name];
       if (!before || before.length !== v.length || v.some((x, i) => x !== before[i])) (delta ??= {})[name] = last[name] = v;
     }

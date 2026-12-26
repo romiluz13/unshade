@@ -40,3 +40,16 @@ test('an engine without a global is known by the mark it writes on its canvas, a
   has(playcanvas, 'It is made with PlayCanvas, release 2.19.2.');
   assert.deepEqual(other.engine, { name: null, version: null });
 });
+
+test('one WebGPU renderer, many canvases: only the draws and the camera of the studied one are told', async () => {
+  const r = await look('many-gpu.html');
+  assert.equal(r.code, 0, r.error?.message);
+  has(r, 'The effect is drawn on a WebGPU canvas, shown 1,200 by 500 pixels large.');
+  has(r, 'Each frame takes 2 draws. 1 of them goes into 1 hidden buffer, 1 goes to the screen.');
+  has(r, 'It is made with three.js, release 188.');
+  has(r, 'A perspective camera looks at the scene, with a view 31 degrees high.');
+  // The first canvas is the one the card was set up for.
+  const first = await look('many-gpu.html', '--canvas', '1');
+  has(first, 'Each frame takes 2 draws. 1 of them goes into 1 hidden buffer, 1 goes to the screen.');
+  has(first, 'A perspective camera looks at the scene, with a view 30 degrees high.');
+});
