@@ -25,3 +25,10 @@ test('frames in which no script may run do not hold up the recording', async () 
   assert.equal(r.code, 0, r.error?.message ?? 'it did not end in 90 seconds');
   has(r, 'Each frame takes 1 draw. It goes straight to the screen.');
 });
+
+test('WebGPU programs that were made ready in the background are in the report', async () => {
+  const r = await look('gpu-ready.html');
+  assert.equal(r.code, 0, r.error?.message);
+  has(r, 'Each frame takes 2 draws. 1 of them goes into 1 hidden buffer, 1 goes to the screen.');
+  has(r, 'It is drawn by 2 shader programs.');
+});

@@ -136,29 +136,32 @@
       (d.primitive?.cullMode && d.primitive.cullMode !== 'none' ? ' cull' : '') +
       (depth && !depth.depthWriteEnabled ? ' no-depth-write' : '');
   }
-  function program(pipeline, d, kind) {
+  function describe(d, kind) {
     const stages = kind === 'compute' ? [d.compute] : [d.vertex, d.fragment].filter(Boolean);
     const codes = [...new Set(stages.map((s) => of(s.module)?.code ?? ''))];
     const seen = codes.map(read);
     const merged = (key) => [...new Map(seen.flatMap((s) => s[key]).map((x) => [x.key ?? x.name, x])).values()];
     const label = d.label || of(stages[0].module)?.label || '';
-    const p = {
+    return {
       id: `${G.prefix}w${++made}`, language: 'wgsl', kind, label, code: codes.join('\n'), entry: stages.map((s) => s.entryPoint ?? '').join(' '),
       bindings: merged('uniforms'), pictures: merged('pictures'), attributes: seen[0].attributes,
       mode: kind === 'draw' ? TOPOLOGY[d.primitive?.topology ?? 'triangle-list'] : null, state: kind === 'draw' ? stateOf(d) : null,
       ctx: null, draws: 0, maxCount: 0, maxInst: 0, snaps: [], unread: codes.some((c) => /\bvar\s*<\s*storage\b/.test(c)),
     };
+  }
+  function program(pipeline, p) {
     // Engines often make the same program several times; drawing it the same way, it is one program.
-    p.variant = kind === 'draw' ? `${p.mode} ${p.state}` : '';
-    const twin = programs.find((o) => o.kind === kind && o.code === p.code && o.entry === p.entry && o.variant === p.variant);
+    p.variant = p.kind === 'draw' ? `${p.mode} ${p.state}` : '';
+    const twin = programs.find((o) => o.kind === p.kind && o.code === p.code && o.entry === p.entry && o.variant === p.variant);
     if (!twin) programs.push(p);
     meta.set(pipeline, twin ?? p);
   }
 
   hook(GPUDevice, 'createShaderModule', ([d]) => (m) => meta.set(m, { code: String(d.code), label: d.label }));
   for (const [name, kind] of [['createRenderPipeline', 'draw'], ['createComputePipeline', 'compute']]) {
-    hook(GPUDevice, name, ([d]) => (pl) => program(pl, d, kind));
-    hook(GPUDevice, `${name}Async`, ([d]) => (promise) => { promise.then((pl) => { try { program(pl, d, kind); } catch (e) { note(name, e); } }, () => {}); });
+    hook(GPUDevice, name, ([d]) => (pl) => program(pl, describe(d, kind)));
+    // Read at the call: the page may empty or reuse its description before the program arrives.
+    hook(GPUDevice, `${name}Async`, ([d]) => { const p = describe(d, kind); return (promise) => { promise.then((pl) => program(pl, p), () => {}); }; });
   }
   hook(GPUDevice, 'createBindGroupLayout', ([d]) => (layout) => meta.set(layout, { dynamic: [...d.entries].filter((e) => e.buffer?.hasDynamicOffset).map((e) => e.binding) }));
   hook(GPUDevice, 'createBindGroup', ([d]) => (group) => {
