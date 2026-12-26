@@ -97,7 +97,7 @@ test('mistakes are answered in one line with the next step, never with a stack',
   assert.equal(readFileSync(path.join(taken, 'mine/letter.txt'), 'utf8'), 'dear');
   assert.equal(JSON.parse(all[8].out).error.kind, 'did-not-load');
   const [help, version] = await Promise.all([unshade(['--help']), unshade(['--version'])]);
-  assert.deepEqual([help.code, version.code, version.out.trim()], [0, 0, '0.1.1']);
+  assert.deepEqual([help.code, version.code, version.out.trim()], [0, 0, '0.1.2']);
   for (const word of ['look', 'check', 'open', '--json', '--canvas', '--click', '--out']) assert.ok(help.out.includes(word), word);
   assert.match(help.out, /look ADDRESS .*needs no Claude/);
   assert.match(help.out, /Claude Code reads the page's shader code, with comments and long names removed, and stills of the film\.\s+It is told to copy no line, and a check compares its code with theirs\./);
