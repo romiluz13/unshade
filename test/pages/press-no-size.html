@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>A press, and a canvas without a size</title>
+<canvas style="position:absolute;width:0;height:0"></canvas><button>Start</button>
+<script type="module">
+import { effect } from './effect.js';
+const c = document.querySelector('canvas').getContext('2d');
+document.querySelector('button').addEventListener('click', (e) => {
+  e.target.remove();
+  requestAnimationFrame(function draw() { c.fillRect(0, 0, 9, 9); requestAnimationFrame(draw); });
+  effect({ still: 0.5 });
+});
+</script>

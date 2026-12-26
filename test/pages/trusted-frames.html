@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><meta http-equiv="content-security-policy" content="require-trusted-types-for 'script'"><title>Locked frames on a strict page</title>
+<style>iframe{position:absolute;width:10px;height:10px}</style>
+<!-- No markup may be made from text here, and the frames inherit that. -->
+<iframe sandbox="allow-same-origin" srcdoc="<p>hello</p>"></iframe><iframe sandbox srcdoc="<p>hello</p>"></iframe>
+<script type="module">
+import { effect } from './effect.js';
+effect({ still: 0.5 });
+</script>

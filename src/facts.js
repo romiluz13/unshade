@@ -150,6 +150,7 @@ export function factsOf(r) {
   if (r.target.kind === '2d') unseen.push('It is a flat (2D) canvas. What is drawn on it was filmed, but not measured.');
   if (r.unmeasured?.includes('uniform blocks')) unseen.push('Some values reach the shaders in blocks (uniform buffers), which this tool does not read. What moves in them, and why, is missing.');
   if (r.unmeasured?.includes('card buffers')) unseen.push('Some values reach the shaders in buffers that this tool could not read, such as storage buffers and buffers filled by a copy. What moves in them, and why, is missing.');
+  if (r.unmeasured?.includes('shared card')) unseen.push('Several canvases share one connection to the graphics card. Which of them its hidden work is for cannot be seen, so it was counted for the canvas that was drawn next. Draws, calculations and values of this canvas can be missing here, or be those of another.');
   if (r.unmeasured?.includes('many draws')) unseen.push('A program drew more than 200 times in a frame. Then only the values of the first 200 draws of a program were followed.');
   if (r.unmeasured?.includes('long lists')) unseen.push('Some values are long lists. Only the first 64 numbers of each were measured.');
   if (r.unmeasured?.includes('lists that change')) unseen.push('A list that changes its length was not followed.');

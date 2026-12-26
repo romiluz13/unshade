@@ -221,10 +221,10 @@ const notSeenIn = (seen) => [...UNREAD.map(([k, what]) => ({ what, count: seen[k
 
 const WALLS = { human: 'It wants proof that a person is looking.', login: 'It asks for a login.' };
 
-async function nothing(v, detail) {
+async function nothing(v, detail, press) {
   const seen = await v.seen();
   const wall = await v.page.evaluate(() => window.__unshade.wall()).catch(() => null);
-  const pressed = v.pressed && (v.pressed.left ? `The button "${v.pressed.text}" was pressed, but it led to another site, so the press was undone.` : `The button "${v.pressed.text}" was pressed, but nothing drew after it.`);
+  const pressed = press && (press.left ? `The button "${press.text}" was pressed, but it led to another site, so the press was undone.` : `The button "${press.text}" was pressed, but nothing drew after it.`);
   const why = [
     pressed,
     seen.worker && 'A canvas is drawn in a worker, which this tool cannot read.',
@@ -235,11 +235,12 @@ async function nothing(v, detail) {
     seen.silentCanvas && 'There is a canvas, but it never drew.',
   ].filter(Boolean).join(' ');
   const far = !detail && v.screens > 1 ? ` We looked ${v.screens} screens down the page.` : '';
-  const { video, css3d, silentCanvas } = seen;
+  const { video, css3d, svg, silentCanvas } = seen;
   const kind = wall ? 'blocked' : !detail && (seen.worker || seen.foreign) ? 'not-readable' : 'no-3d';
   const trouble = new Trouble(kind, wall ? WALLS[wall] : (detail ?? why + far).trim());
   if (pressed && kind === 'no-3d') trouble.next = 'If another button starts the effect, name that one with --click "its text". This tool presses one button only, and no keys.';
-  return Object.assign(trouble, { found: { video, css3d, silentCanvas }, notSeen: notSeenIn(seen) });
+  else if (detail && kind === 'no-3d') trouble.next = 'Run it again. If it ends the same way, try another canvas or another page.';
+  return Object.assign(trouble, { found: { video, css3d, svg, silentCanvas }, notSeen: notSeenIn(seen) });
 }
 
 const area = (c) => c.seen.width * c.seen.height;
@@ -448,10 +449,9 @@ export async function record(url, out, { canvas, click, allow, own = false, tell
         words = null;
         return see();
       }
-      if (click && !v.pressed) { await v.close(); throw new Trouble('not-there', `No button on it says "${words[0]}".`); }
+      if (click && !v.pressed && !left) { await v.close(); throw new Trouble('not-there', `No button on it says "${words[0]}".`); }
       if (!arrived) {
-        v.pressed ??= left;
-        const trouble = Object.assign(await nothing(v), { errors: v.got.errors, blocked: v.got.blocked });
+        const trouble = Object.assign(await nothing(v, undefined, v.pressed ?? left), { errors: v.got.errors, blocked: v.got.blocked });
         await v.close();
         return { trouble };
       }
@@ -471,7 +471,7 @@ export async function record(url, out, { canvas, click, allow, own = false, tell
     if (first.trouble) {
       const { found, notSeen } = first.trouble;
       // Real time is worth a try only if something might still draw.
-      const hopeless = !found.silentCanvas && (found.video || found.css3d || notSeen.length);
+      const hopeless = !found.silentCanvas && (found.video || found.css3d || found.svg || notSeen.length);
       if (!virtual || own || hopeless || first.trouble.kind === 'blocked') throw first.trouble;
       await chrome.close();
       return await record(url, out, { canvas, click, allow, tell, limits, virtual: false });

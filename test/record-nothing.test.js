@@ -17,6 +17,6 @@ const nothing = (page, found, words) => assert.rejects(record(`${pages.url}/${pa
   return true;
 });
 
-test('a video is told apart', () => nothing('video.html', { video: 1, css3d: 0, silentCanvas: 0 }, /video/));
-test('CSS 3D is told apart', () => nothing('css3d.html', { video: 0, css3d: 1, silentCanvas: 0 }, /CSS/));
-test('a canvas that never drew is told apart', () => nothing('silent-canvas.html', { video: 0, css3d: 0, silentCanvas: 1 }, /never drew/));
+test('a video is told apart', () => nothing('video.html', { video: 1, css3d: 0, svg: 0, silentCanvas: 0 }, /video/));
+test('CSS 3D is told apart', () => nothing('css3d.html', { video: 0, css3d: 1, svg: 0, silentCanvas: 0 }, /CSS/));
+test('a canvas that never drew is told apart', () => nothing('silent-canvas.html', { video: 0, css3d: 0, svg: 0, silentCanvas: 1 }, /never drew/));

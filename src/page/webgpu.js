@@ -285,7 +285,7 @@
     }
     return p.others.get(canvas);
   }
-  // On a card that serves many canvases, hidden work belongs to the canvas that is drawn next in the same frame.
+  // On a card that serves many canvases, hidden work is taken for that of the canvas drawn next in the same frame. The report says so.
   let waiting = [];
   const settle = (canvas) => { for (const job of waiting.splice(0)) tell(job, canvas ?? job.first); };
   const end = G.end;
@@ -296,14 +296,15 @@
     const f = G.frame();
     if (!f.dropped) f.rn = window.__mcClock?.thrown?.() ?? 0;
     // Read now: the page may write other values before the canvas is known.
-    const job = { command, base, f, first: card?.canvas, now: f.dropped || f.d.length >= G.maxDraws ? {} : values(base, command.groups) };
+    const job = { command, base, f, card, first: card?.canvas, now: f.dropped || f.d.length + waiting.length >= G.maxDraws ? {} : values(base, command.groups) };
     if (waiting.length && waiting[0].f !== f) settle();
     if (screen) settle(screen);
-    else if (card.many) { waiting.push(job); return; }
+    else if (card.many) { card.assumed = true; waiting.push(job); return; }
     tell(job, screen ?? card.canvas);
   }
-  function tell({ command, base, f, now }, canvas) {
+  function tell({ command, base, f, card, now }, canvas) {
     const p = onCanvas(base, canvas);
+    p.assumed ||= !!card?.assumed;
     p.unread ||= base.unread;
     p.draws++;
     p.state ??= `compute, ${command.compute}`;

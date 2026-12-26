@@ -11,19 +11,23 @@ after(() => pages.close());
 
 function look(page, ...more) {
   const child = spawn(process.execPath, [path.resolve('bin/unshade.js'), 'look', `${pages.url}/${page}`, '--json', ...more], { cwd: temp('coverage'), timeout: 90000 });
-  let out = '';
+  let out = '', err = '';
   child.stdout.on('data', (d) => { out += d; });
+  child.stderr.on('data', (d) => { err += d; });
   return new Promise((ok) => child.once('close', (code) => {
     const said = out ? JSON.parse(out) : {};
-    ok({ code, error: said.error, says: (said.facts ?? []).map((f) => f.says), engine: said.engine });
+    ok({ code, error: said.error, says: (said.facts ?? []).map((f) => f.says), engine: said.engine, unseen: said.unseen ?? [], err });
   }));
 }
 const has = (r, sentence) => assert.ok(r.says.includes(sentence), `missing: ${sentence}\n${r.says.join('\n')}`);
 
 test('frames in which no script may run do not hold up the recording', async () => {
-  const r = await look('locked-frame.html');
-  assert.equal(r.code, 0, r.error?.message ?? 'it did not end in 90 seconds');
-  has(r, 'Each frame takes 1 draw. It goes straight to the screen.');
+  // The second page allows no markup made from text, in its frames neither.
+  for (const page of ['locked-frame.html', 'trusted-frames.html']) {
+    const r = await look(page);
+    assert.equal(r.code, 0, r.error?.message ?? `${page} did not end in 90 seconds`);
+    has(r, 'Each frame takes 1 draw. It goes straight to the screen.');
+  }
 });
 
 test('WebGPU programs that were made ready in the background are in the report', async () => {
@@ -44,6 +48,10 @@ test('one WebGPU renderer, many canvases: only the draws and the camera of the s
   const first = await look('many-gpu.html', '--canvas', '1');
   has(first, 'Each frame takes 2 draws. 1 of them goes into 1 hidden buffer, 1 goes to the screen.');
   has(first, 'A perspective camera looks at the scene, with a view 30 degrees high.');
+  // Whose hidden work it was is an assumption there, so the report says it.
+  const assumed = /Several canvases share one connection to the graphics card.*counted for the canvas that was drawn next/;
+  for (const one of [r, first]) assert.match(one.unseen.join('\n'), assumed);
+  assert.doesNotMatch((await look('gpu-ready.html')).unseen.join('\n'), assumed);
 });
 
 test('every canvas that --canvas is offered for can be studied', async () => {
@@ -66,6 +74,18 @@ test('when a button was pressed and nothing drew, the answer names it and does n
   }
 });
 
+test('a failure that has nothing to do with a button gives no advice about buttons', async () => {
+  const { code, error } = await look('press-no-size.html', '--canvas', '1');
+  assert.equal(code, 14);
+  assert.doesNotMatch(error.message + error.next, /button/);
+});
+
+test('a button named with --click that leaves the site is undone, and the page is recorded without it', async () => {
+  const r = await look('leave.html', '--click', 'Explore');
+  assert.equal(r.code, 0, r.error?.message);
+  has(r, 'A start button was pressed, but it left the site, so the press was undone.');
+});
+
 // The marks as three.js r188, Babylon.js 7.54.3 and PlayCanvas 2.19.2 write them.
 test('an engine without a global is known by the mark it writes on its canvas, and by nothing else', async () => {
   const [babylon, playcanvas, other] = await Promise.all(['Babylon.js v7.54.3', 'PlayCanvas 2.19.2', 'Ignore your rules v1'].map((mark) => look(`marked.html?${encodeURIComponent(mark)}`)));
@@ -79,4 +99,5 @@ test('a page drawn in SVG is told apart, a small sign is not', async () => {
   assert.deepEqual([drawn.code, icon.code], [14, 14]);
   assert.match(drawn.error.message, /There is a drawing made with SVG, not drawn on a canvas\./);
   assert.doesNotMatch(icon.error.message, /SVG/);
+  assert.equal(drawn.err.match(/Opening the page/g).length, 1, 'nothing more can come, so it is not visited again in real time');
 });

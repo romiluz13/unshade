@@ -41,6 +41,17 @@ test('a change too small to print is not told as a movement', () => {
   assert.deepEqual(r.programs[0].values, []);
 });
 
+test('an engine has one name, however it was found, and a mark that is no text names none', () => {
+  const run = (more) => { const t = () => ({ ...trace(100, wobble(0)), ...more }); return facts({ rest: t(), rest2: t(), mouse: t(), scroll: t() }).engine; };
+  const marked = (mark) => run({ contexts: [{ id: 'c1', type: 'webgl', mark }] });
+  for (const [key, mark, name] of [['babylon', 'Babylon.js v7.54.3', 'Babylon.js'], ['playcanvas', 'PlayCanvas 7.54.3', 'PlayCanvas']]) {
+    const found = { name, version: '7.54.3' };
+    assert.deepEqual(marked(mark), found);
+    assert.deepEqual(run({ contexts: [{ id: 'c1', type: 'webgl' }], engines: { [key]: [{ version: '7.54.3' }] } }), found);
+  }
+  for (const mark of [{ toString: 1, valueOf: 1 }, 7, ['PlayCanvas 1'], null]) assert.equal(marked(mark).name, null);
+});
+
 test('a WebGPU program keeps its own fields, and a GLSL one says it is GLSL', () => {
   const stored = (extra) => { const t = trace(100, wobble(0)); Object.assign(t.programs[0], extra); return t; };
   const run = (extra) => facts({ rest: stored(extra), rest2: stored(extra), mouse: stored(extra), scroll: stored(extra) });

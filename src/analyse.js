@@ -250,14 +250,14 @@ function engineOf(trace, target) {
   // Alone, whether or not the others have drawn yet.
   const alone = own?.type !== '2d' && target.kind !== '2d' && (trace.contexts ?? []).filter((c) => c.type !== '2d').length < 2 && renderers.every((x) => x.ctx === undefined || x.ctx === target.id);
   const r = renderers.find((x) => x.ctx === target.id) ?? (alone ? renderers[0] : undefined);
-  const others = Object.entries(trace.engines ?? {}).filter(([name]) => /^(pixi|playcanvas|babylon|ogl)$/.test(name));
+  const others = Object.entries(trace.engines ?? {}).filter(([key]) => /^(pixi|playcanvas|babylon|ogl)$/.test(key)).map(([key, found]) => [{ playcanvas: 'PlayCanvas', babylon: 'Babylon.js' }[key] ?? key, found]);
   if (trace.three && (r || alone)) {
     const engine = { name: 'three.js', version: word(`${trace.three.revision ?? ''}`, VERSION, null) };
     return r ? { ...engine, toneMapping: finite(r.toneMapping), exposure: finite(r.toneMappingExposure), background: r.clearColor?.map?.(finite), backgroundAlpha: finite(r.clearAlpha) } : engine;
   }
   // three.js, Babylon.js and PlayCanvas write their name on their canvas.
-  const [, name, version] = /^(three\.js|Babylon\.js|PlayCanvas) [rv]?([\w.-]{1,24})(?: |$)/.exec(own?.mark ?? '') ?? [];
-  if (name) return { name, version };
+  const [, name, version] = /^(three\.js|Babylon\.js|PlayCanvas) [rv]?(\S+)/.exec(typeof own?.mark === 'string' ? own.mark : '') ?? [];
+  if (name) return { name, version: word(version, VERSION, null) };
   if (others.length && alone && !trace.three) return { name: others[0][0], version: word(`${others[0][1][0]?.version ?? ''}`, VERSION, null) };
   return { name: null, version: null, ...(trace.three || others.length ? { nearby: trace.three ? 'three.js' : others[0][0] } : {}) };
 }
@@ -321,6 +321,7 @@ export function analyse({ target, traces, virtual }) {
       : { language: 'glsl', vertex: source(`shaders/${n}.vert`, p.vs), fragment: source(`shaders/${n}.frag`, p.fs) };
     if (p.blocks) unmeasured.add('uniform blocks');
     if (VISITS.some((k) => traces[k].programs.some((x) => x.key === p.key && x.unread))) unmeasured.add('card buffers');
+    if (VISITS.some((k) => traces[k].programs.some((x) => x.key === p.key && x.ctx === p.ctx && x.assumed))) unmeasured.add('shared card');
     if (VISITS.some((k) => traces[k].frameData.some((f) => traces[k].programs.some((x) => x.key === p.key && f.pc?.[x.id] > DRAWS)))) unmeasured.add('many draws');
     if (Object.keys(p.longUniforms ?? {}).length) unmeasured.add('long lists');
     const values = [], constants = {}, perObject = [];

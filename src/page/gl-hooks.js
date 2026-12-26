@@ -732,7 +732,7 @@
       out.programs.push(o);
     }
     for (const p of G.gpu.programs) {
-      out.programs.push({ id: p.id, language: p.language, kind: p.kind, label: p.label, ctx: p.ctx, code: p.code, entry: p.entry, variant: p.variant, draws: p.draws, modes: p.mode ? [p.mode] : [], maxCount: p.maxCount, maxInstances: p.maxInst > 1 ? p.maxInst : undefined, state: p.state, unread: p.unread, attributes: p.attributes, uniforms: [...p.bindings.flatMap((b) => b.parts.map((x) => ({ name: x.name, type: x.type }))), ...p.pictures] });
+      out.programs.push({ id: p.id, language: p.language, kind: p.kind, label: p.label, ctx: p.ctx, code: p.code, entry: p.entry, variant: p.variant, draws: p.draws, modes: p.mode ? [p.mode] : [], maxCount: p.maxCount, maxInstances: p.maxInst > 1 ? p.maxInst : undefined, state: p.state, unread: p.unread, assumed: p.assumed, attributes: p.attributes, uniforms: [...p.bindings.flatMap((b) => b.parts.map((x) => ({ name: x.name, type: x.type }))), ...p.pictures] });
     }
     for (const t of G.textures) {
       const o = { id: t.id, w: t.w, h: t.h, uploads: t.uploads };
