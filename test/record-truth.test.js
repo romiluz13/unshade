@@ -1,7 +1,8 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { findChrome } from '../src/browser.js';
 import { factsOf } from '../src/facts.js';
 import { record } from '../src/record.js';
 import { pinkIn } from './helpers/picture.js';
@@ -75,12 +76,19 @@ test('a visit that fails twice costs only what that visit would have told', asyn
 test('a first visit that fails once does not put the recording on the real clock, which cannot tell what the mouse does', async () => {
   let asked = 0;
   const web = await between(pages, (req, res) => req.url === '/three/build/three.module.js' && ++asked === 1 && res.writeHead(500).end('no'));
+  const dir = folder(), starts = path.join(dir, 'starts'), counted = path.join(dir, 'chrome'), was = process.env.CHROME_PATH;
+  writeFileSync(counted, `#!/bin/sh\necho >> '${starts}'\nexec '${findChrome()}' "$@"\n`, { mode: 0o755 });
+  process.env.CHROME_PATH = counted;
   try {
     const r = await record(`${web.url}/three-wave.html`, folder());
     assert.equal(r.clock, 'virtual');
     const causes = Object.fromEntries(r.programs[0].values.map((v) => [v.name, v.causes]));
     assert.deepEqual([causes.uPull, causes.uDepth], [['mouse'], ['scroll']]);
-  } finally { web.close(); }
+    assert.equal(readFileSync(starts, 'utf8').length, 2, 'the second try has a Chrome of its own');
+  } finally {
+    if (was === undefined) delete process.env.CHROME_PATH; else process.env.CHROME_PATH = was;
+    web.close();
+  }
 });
 
 test('a later visit that fails once is made again', async () => {
@@ -90,6 +98,23 @@ test('a later visit that fails once is made again', async () => {
     const r = await record(`${web.url}/three-wave.html`, folder());
     assert.deepEqual(r.lost, []);
     assert.equal(r.programs[0].values.find((v) => v.name === 'uPull').causes[0], 'mouse');
+  } finally { web.close(); }
+});
+
+test('a later visit that runs out of time is not made again', async () => {
+  let asked = 0;
+  const web = await between(pages, (req) => req.url === '/three-wave.html' && ++asked === 3);
+  try {
+    const r = await record(`${web.url}/three-wave.html`, folder(), { limits: { load: 15000 } });
+    assert.deepEqual([r.lost.length, asked], [1, 4]);
+  } finally { web.close(); }
+});
+
+test('a rebuild that fails on a later visit is not given another try, which would hide that it fails at times', async () => {
+  let asked = 0;
+  const web = await between(pages, (req, res) => req.url === '/three/build/three.module.js' && ++asked === 3 && res.writeHead(500).end('no'));
+  try {
+    await assert.rejects(record(`${web.url}/three-wave.html`, folder(), { own: true }), (e) => e.kind === 'no-3d' && /first visit only/.test(e.message));
   } finally { web.close(); }
 });
 

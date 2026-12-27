@@ -57,7 +57,8 @@ test('check: another agent\'s rebuild is filmed and judged by the same rules', a
   const good = await unshade(['check', 'wave', '--json'], { cwd: looked.cwd });
   assert.equal(good.code, 0, good.err);
   assert.equal(JSON.parse(good.out).rebuild.finished, true);
-  assert.match(told(), /It passes every check\. This was try 2\.[^]*Still to improve:[^]*answers to the mouse/);
+  const { clock, lost } = JSON.parse(readFileSync(path.join(looked.cwd, 'wave/recording/recording.json'), 'utf8'));
+  assert.match(told(), /It passes every check\. This was try 2\.[^]*Still to improve:[^]*answers to the mouse/, `the original was recorded on the ${clock} clock, visits lost: ${JSON.stringify(lost)}\n${told()}`);
   assert.doesNotMatch(told(), /filmed once more after you stop/);
   assert.equal(JSON.parse(good.out).rebuild.rounds, 2);
   assert.match(told(), /is it a different design\?/);

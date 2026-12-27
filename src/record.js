@@ -432,7 +432,7 @@ async function atMost(ms, task) {
   try { return await Promise.race([task, new Promise((ok) => { timer = setTimeout(ok, ms); })]); } finally { clearTimeout(timer); }
 }
 
-export async function record(url, out, { canvas, click, allow, own = false, tell = () => {}, virtual = true, limits } = {}) {
+export async function record(url, out, { canvas, click, allow, own = false, tell = () => {}, virtual = true, secondTry = false, limits } = {}) {
   const chrome = await openBrowser({ only: own ? url : undefined });
   try {
     const room = await darkroom(chrome.browser);
@@ -469,15 +469,16 @@ export async function record(url, out, { canvas, click, allow, own = false, tell
       await v.close();
       return { all, target, whole, drew, title, rest, seen, got: v.got, down: arrived.down, screens: arrived.screens, pressed: arrived.pressed };
     })());
-    // Real time is worth a try only if something might still draw.
-    const worthIt = ({ kind, found, notSeen }) => !own && kind !== 'blocked' && !(!found.silentCanvas && (found.video || found.css3d || notSeen.length));
-    let first = await see();
-    // One visit can fail for a reason that does not come back, and real time cannot tell what the mouse or scrolling does.
-    if (first.trouble && virtual && worthIt(first.trouble)) first = await see();
+    const first = await see();
     if (first.trouble) {
-      if (!virtual || !worthIt(first.trouble)) throw first.trouble;
+      const { found, notSeen, kind } = first.trouble;
+      // Another try is made only if something might still draw.
+      const anotherTryMayDraw = !own && kind !== 'blocked' && !(!found.silentCanvas && (found.video || found.css3d || notSeen.length));
+      if (!virtual || !anotherTryMayDraw) throw first.trouble;
       await chrome.close();
-      return await record(url, out, { canvas, click, allow, tell, limits, virtual: false });
+      // One visit can fail for a reason that does not come back, and real time cannot tell what the mouse or scrolling does.
+      // So our clock gets a second Chrome before real time does.
+      return await record(url, out, { canvas, click, allow, tell, limits, secondTry: true, virtual: !secondTry });
     }
     tell('Watching it again: untouched, with the mouse, and while scrolling');
     const again = (kind, more = 2) => limited(limit.pass, (async () => {
@@ -490,9 +491,11 @@ export async function record(url, out, { canvas, click, allow, own = false, tell
       return r;
     })());
     // A later visit that fails is made once more: without the second untouched one, nothing can be said about the mouse or scrolling.
+    // Not one that ran out of time, and not in a rebuild, where failing now and then is itself the fault.
     // One that fails again costs only what it would have told. In its place stands the first one, which blames nothing.
     const lost = [];
-    const orLost = (name, visit) => visit().catch(() => visit()).catch((e) => {
+    const retried = (visit) => visit().catch((e) => { if (own || e.kind === 'timed-out') throw e; return visit(); });
+    const orLost = (name, visit) => retried(visit).catch((e) => {
       if (own || !chrome.browser.connected) throw e;
       lost.push(name);
       return { trace: structuredClone(first.rest.trace), film: [], quick: [], held: false };
