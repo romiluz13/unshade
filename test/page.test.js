@@ -114,13 +114,14 @@ test('what is not covered is named wherever the tool is described, and nothing c
   }
 });
 
-async function opened(t, view) {
+async function opened(t, view, before) {
   const server = await serve(make(temp('page'))), chrome = await openBrowser();
   t.after(async () => { await chrome.close(); await server.close(); });
   const page = await chrome.browser.newPage();
   await page.setViewport(view);
   // GitHub's Macs run with Reduce motion on, where this page rightly holds still. These tests are about the moving page.
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+  if (before) await page.evaluateOnNewDocument(before);
   await page.goto(server.url, { waitUntil: 'load' });
   const show = async (nth) => {
     const frame = (await page.$$('.rebuild iframe'))[nth];
@@ -129,20 +130,24 @@ async function opened(t, view) {
     await inside.waitForSelector('canvas');
     return { inside, box: await frame.boundingBox() };
   };
-  return { page, show, at: () => page.evaluate(() => scrollY) };
+  // The page drags by sending the canvas pointer events of its own. One is enough: how much colour they pour
+  // depends on the machine.
+  const count = async () => {
+    const { inside } = await show(0);
+    await inside.evaluate(() => { window.drags = 0; for (const type of ['pointerdown', 'pointermove']) addEventListener(type, (e) => { if (!e.isTrusted) window.drags++; }, true); });
+    return inside;
+  };
+  const dragsAgain = async (when) => {
+    const inside = await count();
+    await inside.waitForFunction(() => window.drags > 0, { timeout: 60000, polling: 250 }).catch(() => assert.fail(`the page is not dragging the demo ${when}`));
+  };
+  return { page, show, count, dragsAgain, at: () => page.evaluate(() => scrollY) };
 }
 
 test('on a phone each running rebuild is large enough to play with, and a swipe up on it scrolls the page', async (t) => {
-  const { page, show, at } = await opened(t, { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  const { page, show, count, dragsAgain, at } = await opened(t, { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= 390);
   const client = await page.createCDPSession();
-  // The page drags by sending the canvas pointer events of its own. One is enough: how much colour they pour
-  // depends on the machine.
-  const dragsAgain = async (when) => {
-    const { inside } = await show(0);
-    await inside.evaluate(() => { window.drags = 0; for (const type of ['pointerdown', 'pointermove']) addEventListener(type, (e) => { if (!e.isTrusted) window.drags++; }, true); });
-    await inside.waitForFunction(() => window.drags > 0, { timeout: 60000, polling: 250 }).catch(() => assert.fail(`the page is not dragging the demo ${when}`));
-  };
   await dragsAgain('before any touch');
   for (const nth of [0, 1]) {
     const { inside, box } = await show(nth), size = await inside.$eval('canvas', (c) => { const r = c.getBoundingClientRect(); return [r.width, r.height]; });
@@ -156,7 +161,30 @@ test('on a phone each running rebuild is large enough to play with, and a swipe 
   const { box } = await show(0);
   await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height * 0.7 }] });
   await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  const tapped = await count();
+  await new Promise((r) => setTimeout(r, 1500));
+  assert.equal(await tapped.evaluate(() => window.drags), 0, 'the page did not make way for the tap');
   await dragsAgain('after a tap');
+});
+
+test('the demo is dragged when the first two reports of its place arrive together', async (t) => {
+  // A busy browser hands both over in one go: out of view, then in view.
+  const { dragsAgain } = await opened(t, { width: 1440, height: 900 }, () => {
+    window.IntersectionObserver = class { constructor(tell) { this.tell = tell; } observe() { setTimeout(() => this.tell([{ isIntersecting: false }, { isIntersecting: true }])); } };
+  });
+  await dragsAgain('after both reports');
+});
+
+test('a right press whose release never comes does not stop the drag for good', async (t) => {
+  const { page, show, dragsAgain } = await opened(t, { width: 1440, height: 900 });
+  await dragsAgain('before the press');
+  const { box } = await show(0);
+  const client = await page.createCDPSession(), middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  // The menu that opens takes the release with it, and the mouse comes back with no button held.
+  await client.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...middle });
+  await client.send('Input.dispatchMouseEvent', { type: 'mousePressed', ...middle, button: 'right', buttons: 2, clickCount: 1 });
+  for (const x of [middle.x, 5, 6]) await client.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y: 5, button: 'none', buttons: 0 });
+  await dragsAgain('after a right press');
 });
 
 test('the wheel over a running rebuild scrolls the page', async (t) => {

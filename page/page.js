@@ -17,7 +17,7 @@ for (const frame of document.querySelectorAll('iframe[data-drag]')) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) break;
   // The visitor's finger or mouse stops the page's drag, and a while after they let go it starts again: the colour fades.
   let seen = false, resume = 0, near = false, canvas = null, held = false;
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { threshold: 0.3 }).observe(frame);
+  new IntersectionObserver((reports) => { seen = reports.at(-1).isIntersecting; }, { threshold: 0.3 }).observe(frame);
   const start = () => {
     const found = frame.contentDocument?.querySelector('canvas');
     if (!found || found === canvas) return;
@@ -29,7 +29,8 @@ for (const frame of document.querySelectorAll('iframe[data-drag]')) {
     canvas.addEventListener('pointerleave', (e) => { if (e.isTrusted) near = false; });
     frame.contentWindow.addEventListener('pointerdown', (e) => {
       if (!e.isTrusted) return;
-      resume = Infinity;
+      // A press that opens a menu (right button, or Control on a Mac) may never be released.
+      resume = e.button || e.ctrlKey ? performance.now() + 4000 : Infinity;
       if (held) send('pointerup', e.clientX, e.clientY);
       held = false;
     }, true);
