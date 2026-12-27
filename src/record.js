@@ -469,12 +469,13 @@ export async function record(url, out, { canvas, click, allow, own = false, tell
       await v.close();
       return { all, target, whole, drew, title, rest, seen, got: v.got, down: arrived.down, screens: arrived.screens, pressed: arrived.pressed };
     })());
-    const first = await see();
+    // Real time is worth a try only if something might still draw.
+    const worthIt = ({ kind, found, notSeen }) => !own && kind !== 'blocked' && !(!found.silentCanvas && (found.video || found.css3d || notSeen.length));
+    let first = await see();
+    // One visit can fail for a reason that does not come back, and real time cannot tell what the mouse or scrolling does.
+    if (first.trouble && virtual && worthIt(first.trouble)) first = await see();
     if (first.trouble) {
-      const { found, notSeen } = first.trouble;
-      // Real time is worth a try only if something might still draw.
-      const hopeless = !found.silentCanvas && (found.video || found.css3d || notSeen.length);
-      if (!virtual || own || hopeless || first.trouble.kind === 'blocked') throw first.trouble;
+      if (!virtual || !worthIt(first.trouble)) throw first.trouble;
       await chrome.close();
       return await record(url, out, { canvas, click, allow, tell, limits, virtual: false });
     }
@@ -488,14 +489,15 @@ export async function record(url, out, { canvas, click, allow, own = false, tell
       await v.close();
       return r;
     })());
-    // A later visit that fails costs only what it would have told. In its place stands the first one, which blames nothing.
+    // A later visit that fails is made once more: without the second untouched one, nothing can be said about the mouse or scrolling.
+    // One that fails again costs only what it would have told. In its place stands the first one, which blames nothing.
     const lost = [];
-    const orLost = (name, visiting) => visiting.catch((e) => {
+    const orLost = (name, visit) => visit().catch(() => visit()).catch((e) => {
       if (own || !chrome.browser.connected) throw e;
       lost.push(name);
       return { trace: structuredClone(first.rest.trace), film: [], quick: [], held: false };
     });
-    const [rest2, mouse, scroll] = await Promise.all([orLost('rest2', again('rest')), orLost('mouse', again('mouse')), orLost('scroll', again('scroll'))]);
+    const [rest2, mouse, scroll] = await Promise.all([orLost('rest2', () => again('rest')), orLost('mouse', () => again('mouse')), orLost('scroll', () => again('scroll'))]);
 
     for (const d of ['film', 'shaders', 'scripts']) mkdirSync(path.join(out, d), { recursive: true });
     const save = (name, list) => list.map((b, i) => { const f = `film/${name}-${String(i + 1).padStart(2, '0')}.jpg`; writeFileSync(path.join(out, f), b); return f; });

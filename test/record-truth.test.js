@@ -59,15 +59,37 @@ test('scripts written inside the page are kept for the copy check, and nothing e
   assert.deepEqual([r.assets, r.scriptsLeftOut], [[], 0]);
 });
 
-test('one visit that fails costs only what that visit would have told', async () => {
+test('a visit that fails twice costs only what that visit would have told', async () => {
   let asked = 0;
-  const web = await between(pages, (req, res) => req.url === '/two-libraries.html' && ++asked === 3 && res.writeHead(500).end('no'));
+  // The third request is one of the visits made side by side, and the fifth is that visit made again.
+  const web = await between(pages, (req, res) => req.url === '/two-libraries.html' && [3, 5].includes(++asked) && res.writeHead(500).end('no'));
   try {
     const r = await record(`${web.url}/two-libraries.html`, folder());
     assert.equal(r.lost.length, 1);
     const { facts, unseen } = factsOf(r);
     assert.ok(r.film.rest.length && facts.length > 5);
     assert.match(unseen.join('\n'), /visit failed/);
+  } finally { web.close(); }
+});
+
+test('a first visit that fails once does not put the recording on the real clock, which cannot tell what the mouse does', async () => {
+  let asked = 0;
+  const web = await between(pages, (req, res) => req.url === '/three/build/three.module.js' && ++asked === 1 && res.writeHead(500).end('no'));
+  try {
+    const r = await record(`${web.url}/three-wave.html`, folder());
+    assert.equal(r.clock, 'virtual');
+    const causes = Object.fromEntries(r.programs[0].values.map((v) => [v.name, v.causes]));
+    assert.deepEqual([causes.uPull, causes.uDepth], [['mouse'], ['scroll']]);
+  } finally { web.close(); }
+});
+
+test('a later visit that fails once is made again', async () => {
+  let asked = 0;
+  const web = await between(pages, (req, res) => req.url === '/three/build/three.module.js' && ++asked === 3 && res.writeHead(500).end('no'));
+  try {
+    const r = await record(`${web.url}/three-wave.html`, folder());
+    assert.deepEqual(r.lost, []);
+    assert.equal(r.programs[0].values.find((v) => v.name === 'uPull').causes[0], 'mouse');
   } finally { web.close(); }
 });
 
