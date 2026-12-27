@@ -103,6 +103,15 @@ test('the first screen says what Claude reads, who judged, and how to do without
   }
 });
 
+test('someone who only has a post or a video is sent to 3D-FOMO, from the first screen and the README', () => {
+  const page = html(results), top = { page: page.slice(0, page.indexOf('<section')), readme: readFileSync('README.md', 'utf8').split('\n## ')[0] };
+  const asked = /Only have a post or a video of it\?/;
+  assert.match(top.page, asked);
+  assert.match(top.page.split(asked)[1].split('</p>')[0], /<a href="https:\/\/3dfomo\.pages\.dev">3D-FOMO<\/a>/);
+  assert.match(top.readme, asked);
+  assert.match(top.readme.split(asked)[1].split('\n')[0], /\[3D-FOMO\]\(https:\/\/3dfomo\.pages\.dev\)/);
+});
+
 test('what is not covered is named wherever the tool is described, and nothing claims more', () => {
   const places = { page: plainText(html(results)), readme: readFileSync('README.md', 'utf8'), skill: readFileSync('skills/unshade/SKILL.md', 'utf8') };
   for (const [where, text] of Object.entries(places)) {

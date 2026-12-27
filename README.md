@@ -28,6 +28,8 @@ On 6 of the 10 sites we picked before testing, the rebuild had the same effect i
 
 Only want to see how it is made? `npx unshade look ADDRESS` measures and films the page, and needs no Claude.
 
+Only have a post or a video of it? [3D-FOMO](https://3dfomo.pages.dev) is a wall of such posts, with the tools their authors named and the recipes they shared.
+
 ## What it tells you
 
 This is from our run on that same page. Claude wrote the sentences on the left. Each names the measurements it rests on, and each measurement points to its place in the recording.
