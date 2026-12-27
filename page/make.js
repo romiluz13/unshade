@@ -141,7 +141,7 @@ export function html(results) {
 <p id="copied" role="status"></p>
 ${tested ? `<p class="odds"><strong>Same effect, different design on ${c.strict} of ${c.of} sites</strong> we picked before testing. The judges were Claude agents looking at film stills. <a href="#rate">See all ${WORDS[c.of]}</a></p>` : ''}
 <p>${esc(results.took)} You need Node 22.12 or newer and Google Chrome, and Claude Code for the rebuild. <a href="${CODE}#install">How to install</a>. To measure and film only, <code>npx unshade look ADDRESS</code> needs no Claude.</p>
-<p>Only have a post or a video of it? <a href="https://3dfomo.pages.dev">3D-FOMO</a> is a wall of such posts, with the tools their authors named and the recipes they shared.</p></div></header>
+<p>Only have a post or a video, not the address? <a class="whole" href="https://3dfomo.pages.dev">3D-FOMO</a> is a wall of such posts, with the tools their authors named and the recipes they shared.</p></div></header>
 
 ${results.examples.map((k, i) => example(k, i === 0)).join('\n')}
 
