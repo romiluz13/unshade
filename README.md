@@ -168,3 +168,5 @@ The reasons are in [three short decision records](docs/adr), the words in the [g
 Version 0.1, new. Built and tested on a Mac with Chrome 159; nobody has tried it on Windows or Linux yet. If a site breaks it, [open an issue](https://github.com/romiluz13/unshade/issues) with the address.
 
 [MIT](LICENSE). Other people's work in this package is listed in [THIRD_PARTY.md](THIRD_PARTY.md).
+
+The in-page recording and the controlled clock start from two files of [reanimate](https://github.com/NiazMorshed2007/reanimate) by Niaz Morshed (MIT), changed here. [THIRD_PARTY.md](THIRD_PARTY.md) lists everything borrowed.

@@ -140,7 +140,7 @@ export function html(results) {
 <header class="top"><p class="name"><span>${esc(name)}</span> <a href="${CODE}">Code on GitHub</a></p>
 <h1>See how a 3D website is made. Get the effect, rebuilt with new content.</h1>
 <p class="what">Give it an address. It watches the page draw, explains the effect from what it measured, and has Claude Code build a small page that does the same thing with another subject.</p>
-<div class="try"><p id="run"><strong>Run this on your own computer, in a terminal.</strong> The address is only an example, someone else&#39;s demo: swap in any 3D website.</p>
+<div class="try"><p id="run"><strong>Run this on your own computer, in a terminal.</strong> The address is only an example, someone else&#39;s demo: swap in a site whose 3D is drawn on a canvas.</p>
 <div class="command"><code id="command">${esc(command)}</code><button type="button" id="copy">Copy</button></div>
 <p id="copied" role="status"></p></div>
 ${lead ? `<section class="example demo" aria-labelledby="${lead.key}">${lead.shown}</section>` : ''}</header>

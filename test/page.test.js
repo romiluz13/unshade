@@ -102,7 +102,7 @@ const plainText = (markup) => markup.replace(/<[^>]+>/g, '').replace(/&#(\d+);/g
 test('the command is said to run on your own computer, with an address that is only an example', () => {
   const page = plainText(html(results)), before = page.slice(0, page.indexOf(results.command));
   assert.match(before, /Run this on your own computer/);
-  assert.match(before, /The address is only an example, someone else's demo: swap in any 3D website\./);
+  assert.match(before, /The address is only an example, someone else's demo: swap in a site whose 3D is drawn on a canvas\./);
 });
 
 test('the opening is two sentences, and soon after it says what Claude reads, who judged, and how to do without Claude', () => {
