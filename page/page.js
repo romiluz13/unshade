@@ -7,9 +7,11 @@ for (const picture of document.querySelectorAll('img[data-films]')) {
     timer = setInterval(() => { at = (at + 1) % films.length; picture.src = films[at]; }, Number(picture.dataset.ms));
     button.textContent = 'Pause the film';
   };
+  // The frames are large, so a film is fetched and started only when it comes near the screen.
+  let waiting = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   button.removeAttribute('aria-pressed');
-  button.addEventListener('click', () => (timer ? stop() : play()));
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) play();
+  button.addEventListener('click', () => { waiting = false; if (timer) stop(); else play(); });
+  new IntersectionObserver((reports) => { if (waiting && reports.at(-1).isIntersecting) { waiting = false; play(); } }, { rootMargin: '200px 0px' }).observe(picture);
 }
 
 // An effect that needs a drag shows nothing by itself. The page drags it whenever the visitor does not.

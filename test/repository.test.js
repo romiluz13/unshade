@@ -29,7 +29,7 @@ test('nothing recorded from a site is tracked, by folder or by fingerprint', () 
   const allowed = /^(\.github|bin|docs|skills|src|starter|test|page)\/|^[^/]+$/;
   assert.deepEqual(tracked.filter((f) => !allowed.test(f)), []);
   // Film stills of an example are shown on the product page, and only from work whose licence allows it.
-  const licensed = (f) => { const key = /^page\/examples\/([\w-]+)\/film\/\d+\.jpg$/.exec(f)?.[1]; return key && /^(MIT|Unlicense)$/.test(JSON.parse(readFileSync(`page/examples/${key}/example.json`, 'utf8')).original.licence); };
+  const licensed = (f) => { const key = /^page\/examples\/([\w-]+)\/film\/\d+\.(jpg|webp)$/.exec(f)?.[1]; return key && /^(MIT|Unlicense)$/.test(JSON.parse(readFileSync(`page/examples/${key}/example.json`, 'utf8')).original.licence); };
   const mine = new Map(tracked.filter((f) => !licensed(f)).map((f) => [createHash('sha256').update(readFileSync(f)).digest('hex'), f]));
   for (const place of ['captures', 'runs', 'rebuilds'].filter((d) => existsSync(d))) {
     for (const f of readdirSync(place, { recursive: true, withFileTypes: true }).filter((x) => x.isFile() && !/work|round-|rebuild|vendor|_show/.test(path.relative(place, x.parentPath)))) {

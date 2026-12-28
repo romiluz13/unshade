@@ -45,21 +45,23 @@ function result(s) {
   return `<td${s.outcome === 'same' ? '' : ' class="red"'}>${esc(word(s))}</td><td data-label="Judges who said same">${votes(s)}</td>`;
 }
 
+// The film and the rebuild, and apart from them what the pictures show in words: the first pair opens the page.
 function example(key, first) {
   const e = read(`examples/${key}/example.json`), at = `examples/${key}`;
   // The still before the film plays is the frame with the most in it, which is the largest file.
   const size = (f) => statSync(path.join(here, at, f)).size, still = e.film.reduce((a, b) => (size(b) > size(a) ? b : a));
   const part = (id) => `<a class="part" href="#${key}-${id}" aria-label="Fact ${id.slice(1)}">${id.slice(1)}</a>`;
-  return `<section class="example" aria-labelledby="${key}"><h2 id="${key}">${esc(e.title)}</h2>
+  const shown = `<h2 id="${key}">${esc(e.title)}</h2>
 <div class="stage">
-<figure class="film"><p class="which">The original, on film</p><div class="screen"><img src="${at}/${still}" data-films="${e.film.map((f) => `${at}/${f}`).join(' ')}" data-ms="${e.ms}" width="1280" height="800" alt="${esc(e.original.alt)}"></div>
+<figure class="film"><p class="which">The original, on film</p><div class="screen"><img src="${at}/${still}" data-films="${e.film.map((f) => `${at}/${f}`).join(' ')}" data-ms="${e.ms}" width="1280" height="800"${first ? '' : ' loading="lazy"'} alt="${esc(e.original.alt)}"></div>
 <figcaption><a href="${esc(e.original.url)}">${esc(e.original.name)}</a> by ${esc(e.original.by)}, ${esc(e.original.licence)} licence. <button type="button" class="play" aria-pressed="false">Play the film</button></figcaption></figure>
 <figure class="rebuild"><p class="which">The rebuild, running</p><div class="screen"><iframe src="${at}/rebuild/index.html" title="The rebuild, running" scrolling="no"${e.drag ? ' data-drag' : ''}${first ? '' : ' loading="lazy"'}></iframe></div>
 <figcaption>${esc(e.rebuild)}</figcaption></figure>
-</div>
-<ul class="told">${e.effect.map((l) => `<li>${esc(l.says)} <span class="parts">${l.facts.map(part).join(' ')}</span></li>`).join('')}</ul>
+</div>`;
+  const told = `<ul class="told">${e.effect.map((l) => `<li>${esc(l.says)} <span class="parts">${l.facts.map(part).join(' ')}</span></li>`).join('')}</ul>
 <p class="aside">Written by Claude from the measurements below, numbered as in the full report. We chose this example. ${esc(e.judged)}</p>
-<details class="measured"><summary>The ${e.facts.length} measurements it rests on</summary><ol class="facts">${e.facts.map((f) => `<li id="${key}-${f.id}"><span class="part">${f.id.slice(1)}</span><span>${esc(f.says)}</span></li>`).join('')}</ol></details></section>`;
+<details class="measured"><summary>The ${e.facts.length} measurements it rests on</summary><ol class="facts">${e.facts.map((f) => `<li id="${key}-${f.id}"><span class="part">${f.id.slice(1)}</span><span>${esc(f.says)}</span></li>`).join('')}</ol></details>`;
+  return { shown, told };
 }
 
 const CHOICE = 'We listed the ten sites, and the effect to rebuild on each, before the tool was built. One was swapped before any result: we had practised on stripe.com, so spline.design took its place.';
@@ -124,28 +126,36 @@ ${t.says.map((p) => `<p>${esc(p)}</p>`).join('\n')}
 
 export function html(results) {
   const { name, command, tested, sites } = results, c = counts(results);
-  const rate = headline(results);
+  const rate = headline(results), kept = `In our test, ${c.strict} of ${c.of} rebuilds kept the effect with a new design`;
+  const [lead, ...others] = results.examples.map((k, i) => ({ key: k, ...example(k, i === 0) }));
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(name)}: see how a 3D website is made</title>
 <meta name="description" content="${ABOUT}">
 <link rel="canonical" href="${HOME}">
 <meta property="og:title" content="${esc(name)}: see how a 3D website is made"><meta property="og:description" content="${ABOUT}"><meta property="og:type" content="website"><meta property="og:url" content="${HOME}">
-<meta property="og:image" content="${HOME}share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Left, coloured smoke on black, the original. Right, the same swirls as molten glaze beside a paper notebook, the rebuild."><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="${HOME}share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Unshade. Left, the original: coloured smoke on black. Right, the rebuild: the same swirls as molten glaze beside a paper notebook."><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,"><link rel="stylesheet" href="page.css"><script src="page.js" defer></script></head>
 <body><main>
-<header><p class="name"><span>${esc(name)}</span> <a href="${CODE}">Code on GitHub</a></p>
+<header class="top"><p class="name"><span>${esc(name)}</span> <a href="${CODE}">Code on GitHub</a></p>
 <h1>See how a 3D website is made. Get the effect, rebuilt with new content.</h1>
-<div class="start"><p>Give it an address. It watches the page draw, explains the effect from what it measured, and has Claude Code build a small page that does the same thing with another subject. To learn the technique, Claude Code reads the page&#39;s shader code, with comments and long names removed, and stills of the film. It is told to copy no line, and a check compares its code with theirs.</p>
+<p class="what">Give it an address. It watches the page draw, explains the effect from what it measured, and has Claude Code build a small page that does the same thing with another subject.</p>
+<div class="try"><p id="run"><strong>Run this on your own computer, in a terminal.</strong> The address is only an example, someone else&#39;s demo: swap in any 3D website.</p>
 <div class="command"><code id="command">${esc(command)}</code><button type="button" id="copy">Copy</button></div>
-<p id="copied" role="status"></p>
-${tested ? `<p class="odds"><strong>Same effect, different design on ${c.strict} of ${c.of} sites</strong> we picked before testing. The judges were Claude agents looking at film stills. <a href="#rate">See all ${WORDS[c.of]}</a></p>` : ''}
-<p>${esc(results.took)} You need Node 22.12 or newer and Google Chrome, and Claude Code for the rebuild. <a href="${CODE}#install">How to install</a>. To measure and film only, <code>npx unshade look ADDRESS</code> needs no Claude.</p>
-<p>Only have a post or a video, not the address? <a class="whole" href="https://3dfomo.pages.dev">3D-FOMO</a> is a wall of such posts, with the tools their authors named and the recipes they shared.</p></div></header>
+<p id="copied" role="status"></p></div>
+${lead ? `<section class="example demo" aria-labelledby="${lead.key}">${lead.shown}</section>` : ''}</header>
 
-${results.examples.map((k, i) => example(k, i === 0)).join('\n')}
+<section class="proof" aria-label="How it was tested and what you need">
+${tested ? `<p class="odds"><strong>${kept}.</strong> We picked the ${WORDS[c.of]} sites before testing. The judges were Claude agents looking at film stills. <a href="#rate">See all ${WORDS[c.of]}</a></p>` : ''}
+<div><p>${esc(results.took)} You need Node 22.12 or newer and Google Chrome, and Claude Code for the rebuild. <a href="${CODE}#install">How to install</a>. To measure and film only, <code>npx unshade look ADDRESS</code> needs no Claude.</p>
+<p>To learn the technique, Claude Code reads the page&#39;s shader code, with comments and long names removed, and stills of the film. It is told to copy no line, and a check compares its code with theirs.</p>
+<p>Only have a post or a video, not the address? <a class="whole" href="https://3dfomo.pages.dev">3D-FOMO</a> is a wall of such posts, with the tools their authors named and the recipes they shared.</p></div></section>
 
-<section aria-labelledby="rate"><h2 id="rate">${tested ? `Same effect, different design: ${c.strict} of ${c.of}` : 'Ten sites, picked before testing'}</h2>
+${lead ? `<section class="example" aria-labelledby="${lead.key}-how"><h2 id="${lead.key}-how">How the original does it</h2>\n${lead.told}</section>` : ''}
+
+${others.map((o) => `<section class="example" aria-labelledby="${o.key}">${o.shown}\n${o.told}</section>`).join('\n')}
+
+<section aria-labelledby="rate"><h2 id="rate">${tested ? kept : 'Ten sites, picked before testing'}</h2>
 <p>${rate} ${CHOICE}</p>
 ${tested ? `<p>Each site was run once and nothing was changed by hand. The judges were Claude agents who had not built the tool and were not told which side was the original. Three of them judged each rebuild on each question. The rebuilds and the judges both ran on Claude Sonnet. Counted are ${c.strict} rebuilds that most judges called the same effect and a different design, that passed every check, and whose original film shows the effect we had listed. Without the question about the design it is ${c.same} of ${c.of}.</p>` : ''}
 <div class="wide" tabindex="0" role="region" aria-label="Results per site"><table><thead><tr><th scope="col">The rebuild</th><th scope="col">Site</th><th scope="col">Effect</th><th scope="col">Result</th><th scope="col">Judges who said same</th></tr></thead>

@@ -26,9 +26,15 @@ test('the short count in the README hides no miss and no limit', () => {
   assert.match(text, /\(docs\/results\.md\)/);
 });
 
-test('beside the first command stand the rate and the time, and the first example is the one the command makes', () => {
-  const page = html(results), top = { page: page.slice(0, page.indexOf('<section')), readme: readFileSync('README.md', 'utf8').split('\n## ')[0] };
-  for (const [where, text] of Object.entries(top)) assert.match(text, /6 of (the )?(10|ten) sites/, where);
+// What a visitor reads around the first example: the opening, its film and rebuild, and what comes right after them.
+const opening = (page) => page.slice(0, page.indexOf('How the original does it'));
+
+test('around the first example stand the rate and the time, and the first example is the one the command makes', () => {
+  const page = html(results), top = { page: opening(page), readme: readFileSync('README.md', 'utf8').split('\n## ')[0] };
+  assert.match(top.page, /In our test, 6 of 10 rebuilds kept the effect with a new design\./);
+  assert.doesNotMatch(page, /Same effect, different design/);
+  assert.match(top.readme, /6 of (the )?(10|ten) sites/);
+  assert.ok(top.page.indexOf('class="stage"') < top.page.indexOf('In our test,'), 'the example comes before the count');
   for (const [where, text] of Object.entries(top)) assert.ok(text.includes(results.took), where);
   assert.equal(results.examples[0], 'fluid');
   assert.match(results.command, /WebGL-Fluid-Simulation$/);
@@ -93,8 +99,15 @@ test('the written page has every file it asks for, and nothing recorded but the 
 });
 
 const plainText = (markup) => markup.replace(/<[^>]+>/g, '').replace(/&#(\d+);/g, (_, c) => String.fromCharCode(c)).replace(/\s+/g, ' ');
-test('the first screen says what Claude reads, who judged, and how to do without Claude', () => {
-  const page = html(results), top = { page: plainText(page.slice(0, page.indexOf('<section'))), readme: readFileSync('README.md', 'utf8').split('\n## ')[0] };
+test('the command is said to run on your own computer, with an address that is only an example', () => {
+  const page = plainText(html(results)), before = page.slice(0, page.indexOf(results.command));
+  assert.match(before, /Run this on your own computer/);
+  assert.match(before, /The address is only an example, someone else's demo: swap in any 3D website\./);
+});
+
+test('the opening is two sentences, and soon after it says what Claude reads, who judged, and how to do without Claude', () => {
+  const page = html(results), top = { page: plainText(opening(page)), readme: readFileSync('README.md', 'utf8').split('\n## ')[0] };
+  assert.equal(plainText(page.match(/<p class="what">(.*?)<\/p>/)[1]), 'Give it an address. It watches the page draw, explains the effect from what it measured, and has Claude Code build a small page that does the same thing with another subject.');
   for (const [where, text] of Object.entries(top)) {
     assert.match(text, /Claude Code reads the page's shader code, with comments and long names removed, and stills of the film/, where);
     assert.match(text, /told to copy no line, and a check compares its code with theirs/, where);
@@ -103,8 +116,8 @@ test('the first screen says what Claude reads, who judged, and how to do without
   }
 });
 
-test('someone who only has a post or a video is sent to 3D-FOMO, from the first screen and the README', () => {
-  const page = html(results), top = { page: page.slice(0, page.indexOf('<section')), readme: readFileSync('README.md', 'utf8').split('\n## ')[0] };
+test('someone who only has a post or a video is sent to 3D-FOMO, from the opening of the page and the README', () => {
+  const page = html(results), top = { page: opening(page), readme: readFileSync('README.md', 'utf8').split('\n## ')[0] };
   const asked = /Only have a post or a video, not the address\?/;
   assert.match(top.page, asked);
   assert.match(top.page.split(asked)[1].split('</p>')[0], /<a [^>]*href="https:\/\/3dfomo\.pages\.dev">3D-FOMO<\/a>/);
@@ -174,6 +187,40 @@ test('on a phone each running rebuild is large enough to play with, and a swipe 
   await new Promise((r) => setTimeout(r, 1500));
   assert.equal(await tapped.evaluate(() => window.drags), 0, 'the page did not make way for the tap');
   await dragsAgain('after a tap');
+});
+
+test('on a phone the first screen has a picture, above the command and the count', async (t) => {
+  const { page } = await opened(t, { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  const where = await page.evaluate(() => {
+    const picture = document.querySelector('.film img'), box = (s) => document.querySelector(s).getBoundingClientRect();
+    return { shown: picture.complete && picture.naturalWidth > 0, bottom: picture.getBoundingClientRect().bottom, command: box('#command').top, count: box('.odds').top };
+  });
+  assert.ok(where.shown && where.bottom <= 844, `the first picture ends at ${where.bottom}`);
+  assert.ok(where.command > where.bottom && where.count > where.command, JSON.stringify(where));
+});
+
+test('a film is fetched and played only when it nears the screen, and can be paused', async (t) => {
+  const { page } = await opened(t, { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  const films = () => page.$$eval('img[data-films]', (all) => all.map((i) => i.dataset.films.split(' ')));
+  const fetched = () => page.evaluate(() => performance.getEntriesByType('resource').map((e) => new URL(e.name).pathname.slice(1)));
+  const [first, second] = await films();
+  await page.waitForFunction((all) => all.every((f) => performance.getEntriesByName(new URL(f, location.href).href).length), { timeout: 30000 }, first);
+  assert.deepEqual((await fetched()).filter((f) => second.includes(f)), [], 'the second film was fetched before anyone came near it');
+  for (const [nth, frames] of [first, second].entries()) {
+    const picture = (await page.$$('img[data-films]'))[nth];
+    await picture.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const src = () => picture.evaluate((i) => i.getAttribute('src'));
+    const was = await src();
+    await page.waitForFunction((i, from) => i.getAttribute('src') !== from && i.complete && i.naturalWidth === 1280, { timeout: 30000 }, picture, was);
+    for (const f of frames) assert.ok((await fetched()).includes(f), f);
+    const button = await picture.evaluateHandle((i) => i.closest('figure').querySelector('.play'));
+    await button.click();
+    const still = await src();
+    await new Promise((r) => setTimeout(r, 1000));
+    assert.equal(await src(), still, `film ${nth} did not pause`);
+    await button.click();
+    await page.waitForFunction((i, from) => i.getAttribute('src') !== from, { timeout: 30000 }, picture, still);
+  }
 });
 
 test('the demo is dragged when the first two reports of its place arrive together', async (t) => {
