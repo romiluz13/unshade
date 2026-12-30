@@ -170,3 +170,9 @@ Version 0.1, new. Built and tested on a Mac with Chrome 159; nobody has tried it
 [MIT](LICENSE). Other people's work in this package is listed in [THIRD_PARTY.md](THIRD_PARTY.md).
 
 The in-page recording and the controlled clock start from two files of [reanimate](https://github.com/NiazMorshed2007/reanimate) by Niaz Morshed (MIT), changed here. [THIRD_PARTY.md](THIRD_PARTY.md) lists everything borrowed.
+
+## Also by me
+
+- [3d-fomo](https://github.com/romiluz13/3d-fomo): which tools made the 3D posts you saw, and what they cost.
+- [Mifal](https://github.com/romiluz13/mifal): Matt Pocock's skills from idea to retro, where a build step closes only with its evidence.
+- [did-it-lie](https://github.com/romiluz13/did-it-lie): checks your agent's "tests pass" against the commands that really ran.
