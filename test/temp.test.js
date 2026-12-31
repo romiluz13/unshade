@@ -40,3 +40,22 @@ test('a leftover that cannot be removed does not stop the next run', { timeout: 
   t.after(() => chmodSync(locked, 0o700));
   assert.equal(existsSync((await run(t, place)).folder), true);
 });
+
+test('the browser profile of a killed run is removed by the next one', { timeout: 60000 }, async (t) => {
+  const place = temp('profile');
+  const code = "const { openBrowser } = await import('./src/browser.js'); const c = await openBrowser(); console.log(c.browser.process().pid, c.browser.process().spawnargs.find((a) => a.startsWith('--user-data-dir')).split('=')[1]); setInterval(() => {}, 1000);";
+  const child = spawn(process.execPath, ['--input-type=module', '-e', code], { env: { ...process.env, TMPDIR: place } });
+  const ended = new Promise((ok) => child.once('exit', ok));
+  t.after(() => { child.kill('SIGINT'); return ended; });
+  const [chrome, profile] = await new Promise((ok, no) => {
+    child.stdout.once('data', (d) => ok(`${d}`.trim().split(' ')));
+    ended.then(() => no(new Error('the browser did not start')));
+  });
+  child.kill('SIGKILL');
+  process.kill(-chrome, 'SIGKILL');
+  await ended;
+  await new Promise((ok) => setTimeout(ok, 1000));
+  assert.equal(existsSync(profile), true);
+  await run(t, place);
+  assert.equal(existsSync(profile), false);
+});

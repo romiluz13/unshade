@@ -46,7 +46,8 @@ export async function openBrowser({ only } = {}) {
   });
   try {
     // Only now, when a stop from outside would clear it away.
-    profile = mkdtempSync(path.join(tmpdir(), 'unshade-browser-'));
+    // The process id says whose it is, so that the tests can tell a profile that was left behind from one in use.
+    profile = mkdtempSync(path.join(tmpdir(), `unshade-browser-${process.pid}-`));
     const launch = () => puppeteer.launch({ executablePath, headless: true, userDataDir: profile, args, defaultViewport: null, handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false });
     // On a busy computer Chrome can die within milliseconds of being started, so it gets one more try.
     starting = launch().catch(async () => {
