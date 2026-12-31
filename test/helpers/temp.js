@@ -7,11 +7,12 @@ const made = [];
 const remove = (folder) => rmSync(folder, { recursive: true, force: true, maxRetries: 5 });
 process.on('exit', () => made.forEach(remove));
 
-// A run that is stopped or killed never exits that way, so the next one removes its folders. The number in a name is its maker.
+// A run that is stopped or killed never exits that way, so the next one removes what temp() made for it. The number in a name
+// is its maker. One that cannot be removed now is left for a later run: it must not stop these tests from starting.
 const gone = (pid) => { try { process.kill(pid, 0); return false; } catch (e) { return e.code === 'ESRCH'; } };
 for (const name of readdirSync(tmpdir())) {
-  const maker = /^unshade-[a-z]+-(\d+)-\w{6}$/.exec(name)?.[1];
-  if (maker && gone(+maker)) remove(path.join(tmpdir(), name));
+  const maker = /^unshade-[\w-]+-(\d+)-\w{6}$/.exec(name)?.[1];
+  try { if (maker && gone(+maker)) remove(path.join(tmpdir(), name)); } catch {}
 }
 
 export function temp(name) {
